@@ -20,7 +20,7 @@ Lokaal bekijken kan ook: open `index.html` in je browser, of start in deze map `
 index.html            Startpagina met logo en keuze van het leerjaar
 leerjaar.html         Overzicht van de hoofdstukken van één leerjaar
 hoofdstuk.html        Eén hoofdstuk: alle tools van het hoofdstuk, elk één keer
-materiaal.html        Bekijken van één materiaal (met volledig-scherm-knop en knoppen terug naar het hoofdstuk)
+materiaal.html        Bekijken van één materiaal (met een knop Terug naar het hoofdstuk)
 
 assets/js/data.js     ← ALLE INHOUD: leerjaren, hoofdstukken, paragrafen, materialen
 assets/js/app.js      Weergave (hoef je normaal niet aan te passen)
@@ -145,6 +145,12 @@ Het venster op de materiaalpagina wordt dan bijna schermvullend.
 ### Een PDF of ander document
 
 Zet het bestand in de juiste `materialen/...`-map en gebruik `type: "document"` met `url: "materialen/…/bestand.pdf"`.
+
+### Knop "Volledig scherm"
+
+De knop *Volledig scherm* staat rechts in de blauwe balk van elk materiaal (bij de tabbladen). Hij zit in een vast blok
+onderaan elk `index.html` in `materialen/` (begint met `Volledig scherm: knop rechts in de blauwe balk`). Kopieer dat blok
+naar een nieuw materiaal. Heeft een materiaal geen tabbladen, dan maakt het blok zelf een smalle blauwe balk met de titel.
 
 ### Na het aanpassen van een animatie of simulatie
 

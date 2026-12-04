@@ -1280,5 +1280,54 @@ window.addEventListener("resize", () => {
   if (q && q.stap === 3) tekenKloppend();
 });
 </script>
+<!-- ===== Volledig scherm: knop rechts in de blauwe balk (zelfde blok in elk materiaal) =====
+     Staat onderaan, zodat de tabbladen hun knoppen (.tabs button) al gekoppeld hebben.
+     Zonder tabbladen komt er een smalle balk met de titel. -->
+<style>
+  .vs-balk { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #11264a; }
+  .vs-titel { font-family: Oswald, "Arial Narrow", sans-serif; font-weight: 600; font-size: 15px; letter-spacing: .08em;
+              text-transform: uppercase; color: #fff; padding: 4px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vs-knop { flex: 0 0 auto !important; margin: 0 0 0 auto !important; align-self: center !important; display: inline-flex !important;
+             align-items: center; gap: 6px; background: transparent !important; color: #dbe8f5 !important;
+             border: 1px solid rgba(255,255,255,.4) !important; border-radius: 8px !important; padding: 6px 12px !important;
+             font: 600 13px/1.2 Inter, "Helvetica Neue", Arial, sans-serif !important; letter-spacing: 0 !important;
+             text-transform: none !important; white-space: nowrap; cursor: pointer; }
+  .vs-knop:hover { background: rgba(255,255,255,.12) !important; color: #fff !important; }
+  .tabs .vs-knop { margin-bottom: 8px !important; }
+</style>
+<script>
+(function () {
+  const d = document, el = d.documentElement;
+  if (!(d.fullscreenEnabled || d.webkitFullscreenEnabled)) return;   // bijv. iPhone: geen volledig scherm
+  let balk = d.querySelector(".tabs");
+  if (!balk) {
+    balk = d.createElement("div");
+    balk.className = "vs-balk";
+    const t = d.createElement("span");
+    t.className = "vs-titel";
+    t.textContent = d.title;
+    balk.appendChild(t);
+    const cs = getComputedStyle(d.body);   // tegen de rand, ook als de pagina een witrand (padding) heeft
+    balk.style.margin = `-${cs.paddingTop} -${cs.paddingRight} ${cs.paddingTop} -${cs.paddingLeft}`;
+    d.body.prepend(balk);
+    const meet = () => el.style.setProperty("--vs-balk", balk.offsetHeight + "px");
+    meet();
+    if (window.ResizeObserver) new ResizeObserver(meet).observe(balk);
+  }
+  const knop = d.createElement("button");
+  knop.type = "button";
+  knop.className = "vs-knop";
+  const aan = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  const zet = () => { knop.textContent = aan() ? "✕ Volledig scherm sluiten" : "⛶ Volledig scherm"; };
+  knop.addEventListener("click", () => {
+    if (aan()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+  });
+  d.addEventListener("fullscreenchange", zet);
+  d.addEventListener("webkitfullscreenchange", zet);
+  zet();
+  balk.appendChild(knop);
+})();
+</script>
 </body>
 </html>

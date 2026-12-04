@@ -140,7 +140,6 @@
             ${D.leerjaren.map((j) => j.actief ? `
               <a class="tegel jaar-kaart" href="${urlJaar(j)}">
                 <span class="groot">${esc(j.titel)}</span>
-                <span class="klein">${j.hoofdstukken.length} hoofdstukken</span>
               </a>` : `
               <div class="tegel jaar-kaart inactief" aria-disabled="true">
                 <span class="groot">${esc(j.titel)}</span>
@@ -296,9 +295,7 @@
             <p class="intro">${esc(m.beschrijving)}</p>
           </div>
           <div class="knoppen">
-            <a class="knop licht terug" href="${urlHs(j, h)}">← Terug naar hoofdstuk ${h.nr}</a>
-            ${insluiten ? `<button class="knop" id="volledig" type="button">⛶ Volledig scherm</button>` : ""}
-            <a class="knop licht" href="${esc(src)}" target="_blank" rel="noopener">Openen in nieuw tabblad ↗</a>
+            <a class="knop licht terug" href="${urlHs(j, h)}">← Terug</a>
           </div>
         </div>
         </div>
@@ -316,16 +313,9 @@
         ${m.bron ? `<p class="bron">Bron: ${esc(m.bron)}</p>` : ""}
         <nav class="buren" aria-label="Ander materiaal in dit hoofdstuk">
           <span>${vorige ? `<a href="${urlMat(j, h, vorige)}">← ${esc(vorige.titel)}</a>` : ""}</span>
-          <a class="knop licht" href="${urlHs(j, h)}">Alle materialen van hoofdstuk ${h.nr}</a>
           <span class="rechts">${volgende ? `<a href="${urlMat(j, h, volgende)}">${esc(volgende.titel)} →</a>` : ""}</span>
         </nav>
       </div>`;
-
-    const knop = $("#volledig");
-    if (knop) knop.addEventListener("click", () => {
-      const f = $("#frame");
-      (f.requestFullscreen || f.webkitRequestFullscreen).call(f);
-    });
   }
 
   function nietGevonden() {

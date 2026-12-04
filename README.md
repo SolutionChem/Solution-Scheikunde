@@ -42,6 +42,10 @@ materialen/           Eigen animaties en bestanden, per leerjaar en hoofdstuk
   3hv/h3/scheidingsmethoden/  Simulatie: zeven scheidingsmethoden, macro- en microniveau naast elkaar, met overzicht en spel (§3.4);
                           ?tab=methode|overzicht|spel opent dat tabblad, &deel=filtreren|bezinken|centrifugeren|destilleren|
                           extraheren|adsorberen|indampen opent die methode
+  3hv/h4/reactievergelijkingen/  Simulatie met spel: van zin via reactieschema naar kloppende reactievergelijking (§4.1);
+                          ?tab=stappen|spel opent dat tabblad, &voorbeeld=roest|waterstof|magnesium|natriumchloride|
+                          ammoniak|methaan|waterstofperoxide|propaan opent dat voorbeeld. Reacties voor het spel staan
+                          in de lijst REACTIES bovenin het bestand (zin, stoffen met toestand, coëfficiënten, afleiders)
 ```
 
 De pagina's worden automatisch opgebouwd uit `assets/js/data.js`. **Je past dus alleen dat bestand aan.**

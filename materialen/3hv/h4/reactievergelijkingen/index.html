@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reactievergelijkingen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #11264a; --navy2: #163a63; --navy3: #2c5687;
+    --licht: #eef4fb; --licht2: #dbe8f5; --rand: #c9d8ea;
+    --tekst: #14213a; --zacht: #4a5a72;
+    --nadruk: #e8890c;
+    --goed: #1f8a4c; --fout: #c0392b;
+    --kop: "Oswald", "Arial Narrow", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: Inter, "Helvetica Neue", Arial, sans-serif; color: var(--tekst);
+    background: var(--licht); line-height: 1.45; font-size: 15px; -webkit-font-smoothing: antialiased;
+  }
+  button, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  /* ---------- menu ---------- */
+  .tabs { display: flex; gap: 4px; padding: 8px 12px 0; background: var(--navy); overflow-x: auto; scrollbar-width: none; }
+  .tabs button {
+    flex: 0 0 auto; border: 0; background: transparent; color: #cfdcef;
+    padding: 9px 14px 10px; border-radius: 8px 8px 0 0;
+    font-family: var(--kop); letter-spacing: .08em; text-transform: uppercase; font-size: .9rem;
+  }
+  .tabs button:hover { color: #fff; background: rgba(255,255,255,.08); }
+  .tabs button[aria-selected="true"] { background: var(--licht); color: var(--navy); }
+
+  /* ---------- indeling ---------- */
+  .scherm { padding: 12px; }
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; align-items: start; }
+  .kaart { background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(11,26,51,.1); padding: 12px 14px; min-width: 0; }
+  .kaart h2 { margin: 0 0 8px; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--zacht); font-weight: 600; }
+  .paneel { display: flex; flex-direction: column; gap: 12px; }
+
+  select { width: 100%; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--rand); background: #fff; }
+  .knoppen { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .knoppen button { flex: 1; padding: 9px 10px; border-radius: 7px; border: 1px solid var(--rand); background: #fff; font-weight: 600; white-space: nowrap; }
+  .knoppen button.hoofd { background: var(--navy2); color: #fff; border-color: var(--navy2); }
+  .knoppen button:disabled { opacity: .45; cursor: default; }
+
+  /* ---------- opdracht, schema en vergelijking ---------- */
+  .zin { margin: 0 0 10px; padding: 10px 14px; border-radius: 8px; background: var(--licht); border-left: 4px solid var(--navy3); font-size: 1rem; }
+  .zin .vraag { display: block; margin-top: 4px; font-size: .88rem; color: var(--zacht); }
+  .regel { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin: 6px 2px; min-height: 1.9em; }
+  .regel .lab { font-family: var(--kop); text-transform: uppercase; letter-spacing: .1em; font-size: .78rem; color: var(--zacht); width: 150px; flex: 0 0 auto; }
+  .regel .inhoud { font-size: 1.12rem; font-weight: 600; color: var(--navy); }
+  .regel .inhoud .co { color: var(--nadruk); }
+  .regel .klopt { color: var(--goed); font-size: .9rem; font-weight: 700; margin-left: 6px; }
+  .toest { font-weight: 500; color: var(--zacht); }
+
+  /* deeltjes onder de formules */
+  .vgl { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 6px 8px; margin: 10px 0 4px;
+         padding: 10px 6px; background: var(--licht); border-radius: 10px; min-height: 120px; }
+  .kant { display: flex; align-items: flex-start; gap: 6px; }
+  .op { font-size: 1.5rem; font-weight: 700; color: var(--navy3); align-self: center; padding: 0 2px; }
+  .term { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 8px 8px; border-radius: 10px;
+          border: 2px solid transparent; background: #fff; min-width: 74px; transition: border-color .2s; }
+  .term.nadruk { border-color: var(--nadruk); }
+  .t-kop { display: flex; align-items: center; gap: 6px; font-size: 1.25rem; font-weight: 700; color: var(--navy); min-height: 2.2em; }
+  .t-kop .coef { color: var(--nadruk); min-width: .7em; text-align: right; }
+  .t-kop .coef.een { color: #b5c3d6; font-weight: 500; }
+  .t-kop .soort { display: block; font-size: .7rem; font-weight: 500; color: var(--zacht); text-align: center; }
+  .stepper { display: flex; flex-direction: column; align-items: center; }
+  .stepper button { width: 34px; height: 26px; border: 1px solid var(--rand); background: #fff; border-radius: 6px; font-size: .8rem; line-height: 1; padding: 0; color: var(--navy2); }
+  .stepper button:disabled { opacity: .35; cursor: default; }
+  .stepper .getal { font-size: 1.35rem; font-weight: 700; color: var(--nadruk); min-width: 1.4em; text-align: center; line-height: 1.3; }
+  .deeltjes { display: block; overflow: visible; }
+  .deeltje { transform-box: fill-box; transform-origin: center; }
+  .deeltje.nieuw { animation: erbij .5s ease-out both; }
+  @keyframes erbij { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .deeltje.nieuw { animation: none; } }
+  .zout-kader { fill: none; stroke: var(--navy3); stroke-width: 1.3; stroke-dasharray: 4 3; }
+  .bol-tekst { font-weight: 700; text-anchor: middle; dominant-baseline: central; font-family: Inter, Arial, sans-serif; pointer-events: none; }
+  .vgl-leeg { align-self: center; color: var(--zacht); font-size: .92rem; }
+
+  /* telling en weegschaal */
+  .onder { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 12px; margin-top: 10px; align-items: start; }
+  .telling { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  .telling th { text-align: left; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--zacht); font-weight: 600; padding: 3px 8px; border-bottom: 2px solid var(--licht2); }
+  .telling td { padding: 4px 8px; border-bottom: 1px solid var(--licht2); }
+  .telling td.n { font-weight: 700; text-align: center; font-size: 1.05rem; color: var(--navy); width: 70px; }
+  .telling th.n { text-align: center; }
+  .telling td.ok { color: var(--goed); font-weight: 700; width: 34px; text-align: center; }
+  .telling td.nok { color: var(--fout); font-weight: 700; width: 34px; text-align: center; }
+  .telling tr.nadruk td { background: #fff3e2; }
+  .telling .el { display: flex; align-items: center; gap: 8px; }
+  .telling .el svg { flex: 0 0 auto; }
+  .telling .el small { color: var(--zacht); }
+  .weeg { text-align: center; font-size: .85rem; color: var(--zacht); }
+  .weeg svg { width: 100%; max-width: 220px; height: auto; display: block; }
+  .weeg .uit { font-weight: 600; }
+  .weeg .uit.ok { color: var(--goed); } .weeg .uit.nok { color: var(--fout); }
+  .balk-arm, .schaal { transition: transform .6s ease; }
+  @media (prefers-reduced-motion: reduce) { .balk-arm, .schaal { transition: none; } }
+  .legenda-zout { font-size: .8rem; color: var(--zacht); margin: 6px 2px 0; display: flex; align-items: center; gap: 8px; }
+  .legenda-zout i { width: 26px; height: 16px; border: 1.5px dashed var(--navy3); border-radius: 5px; display: inline-block; flex: 0 0 auto; }
+
+  /* stappenlijst */
+  .stappen { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; counter-reset: st; }
+  .stappen li { font-size: .86rem; color: var(--zacht); padding: 3px 8px 3px 30px; position: relative; border-radius: 7px; }
+  .stappen li::before { counter-increment: st; content: counter(st); position: absolute; left: 6px; top: 3px; width: 18px; height: 18px;
+                        border-radius: 50%; background: var(--licht2); color: var(--navy2); font-size: .72rem; font-weight: 700; display: grid; place-items: center; }
+  .stappen li.af::before { content: "✓"; background: var(--goed); color: #fff; }
+  .stappen li.nu { background: var(--licht); color: var(--tekst); font-size: .93rem; border-left: 4px solid var(--nadruk); }
+  .stappen li.nu::before { background: var(--nadruk); color: #fff; }
+  .stappen li b { color: var(--navy); }
+  .stappen li.later { opacity: .5; }
+  .stappen .t { display: block; margin-top: 3px; }
+  .onderschrift { margin: 8px 0 0; padding: 10px 14px; border-radius: 8px; background: #fff7ea; border-left: 4px solid var(--nadruk); min-height: 3.2em; font-size: .98rem; }
+  .onderschrift b { color: var(--navy); }
+
+  /* ---------- spel ---------- */
+  .spelbalk {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    background: #fff; border-radius: 10px; padding: 8px 14px; margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(11,26,51,.1); font-size: .92rem;
+  }
+  .spelbalk strong { color: var(--navy); }
+  .voortgang { display: flex; gap: 5px; }
+  .voortgang i { width: 22px; height: 6px; border-radius: 3px; background: var(--licht2); }
+  .voortgang i.af { background: var(--navy3); }
+  .voortgang i.nu { background: var(--navy); outline: 2px solid #9cc3f0; }
+  .pogingslabel { font-size: .8rem; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--licht2); color: var(--navy2); }
+  .spelbalk .stop { margin-left: auto; border: 1px solid var(--rand); background: #fff; color: var(--zacht); border-radius: 8px; padding: 4px 12px; font-size: .85rem; }
+  .start-spel { max-width: 680px; margin: 18px auto; padding: 22px 26px; }
+  .start-spel h2 { font-family: var(--kop); font-size: 1.4rem; letter-spacing: .04em; color: var(--navy); text-transform: none; margin: 0 0 10px; }
+  .start-spel ul, .start-spel ol { margin: 6px 0 14px; padding-left: 20px; }
+  .groot-knop { font-size: 1.05rem; font-weight: 600; padding: 10px 28px; border-radius: 8px; border: 0; background: var(--navy2); color: #fff; }
+  .resultaat { max-width: 760px; margin: 18px auto; padding: 24px 26px; text-align: center; }
+  .resultaat h2 { font-family: var(--kop); font-size: 1.4rem; letter-spacing: .04em; color: var(--navy); text-transform: none; margin: 0 0 10px; }
+  .resultaat .totaal { font-size: 3rem; font-weight: 700; color: var(--navy); line-height: 1.1; margin: 8px 0 2px; }
+  .resultaat .sterren { font-size: 1.8rem; letter-spacing: .15em; color: #e0a800; }
+  .resultaat ol { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 8px; text-align: left; }
+  .resultaat li { border: 1px solid var(--rand); border-radius: 10px; padding: 8px 14px; display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .resultaat li .f { font-weight: 600; color: var(--navy); }
+  .resultaat li .pnt { font-size: .85rem; font-weight: 600; white-space: nowrap; }
+  .resultaat li .pnt.vol { color: var(--goed); } .resultaat li .pnt.half { color: #b77b00; } .resultaat li .pnt.nul { color: var(--fout); }
+  .resultaat .rij { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .instructie { margin: 0; padding-left: 18px; font-size: .9rem; }
+  .instructie li { margin-bottom: 3px; }
+  .feedback { padding: 10px 12px; border-radius: 8px; font-size: .93rem; background: var(--licht); }
+  .feedback.goed { background: #e9f7ef; border-left: 5px solid var(--goed); }
+  .feedback.fout { background: #fdecea; border-left: 5px solid var(--fout); }
+  .feedback p { margin: 0 0 6px; } .feedback p:last-child { margin: 0; }
+  .stapkop { display: flex; gap: 6px; margin: 0 0 10px; flex-wrap: wrap; }
+  .stapkop span { font-size: .8rem; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--licht2); color: var(--zacht); }
+  .stapkop span.nu { background: var(--navy2); color: #fff; }
+  .stapkop span.af { background: #e9f7ef; color: var(--goed); }
+
+  /* stap 1: reactieschema bouwen */
+  .bouw { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 8px; padding: 12px 8px;
+          background: var(--licht); border-radius: 10px; touch-action: none; }
+  .bouw .kant { align-items: stretch; }
+  .vak { width: 168px; min-height: 92px; border: 2px dashed var(--navy3); border-radius: 10px; background: #fff;
+         display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6px; gap: 6px; }
+  .vak.over { background: #fff3e2; border-color: var(--nadruk); }
+  .vak.fout { border: 2px solid var(--fout); background: #fdecea; }
+  .vak.goed { border: 2px solid var(--goed); }
+  .vak .leeg { color: #8a9ab0; font-size: .82rem; text-align: center; margin: auto 0; }
+  .toestanden { display: flex; gap: 3px; }
+  .toestanden button { border: 1px solid var(--rand); background: #fff; border-radius: 6px; padding: 2px 7px; font-size: .82rem; font-weight: 600; color: var(--navy2); }
+  .toestanden button[aria-pressed="true"] { background: var(--navy2); color: #fff; border-color: var(--navy2); }
+  .toestanden button.fout { outline: 2px solid var(--fout); }
+  .pool { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0 4px; min-height: 46px; touch-action: none; }
+  .pool-kop { font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--zacht); text-align: center; margin-top: 10px; font-weight: 600; }
+  .kaartje { padding: 8px 14px; border-radius: 8px; background: #fff; border: 2px solid var(--navy3); color: var(--navy); font-weight: 600;
+             cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; box-shadow: 0 1px 2px rgba(11,26,51,.15); }
+  .kaartje.gekozen { border-color: var(--nadruk); background: #fff3e2; box-shadow: 0 0 0 3px rgba(232,137,12,.25); }
+  .kaartje.weg { opacity: .3; }
+  .vak .kaartje { width: 100%; text-align: center; padding: 6px 8px; }
+  .zweef { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -50%) scale(.6); opacity: .92; margin: 0; }
+
+  /* stap 2: formules kiezen */
+  .formules { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; align-items: stretch; padding: 12px 8px; background: var(--licht); border-radius: 10px; }
+  .fkeuze { background: #fff; border-radius: 10px; padding: 8px 10px; border: 2px solid transparent; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 130px; }
+  .fkeuze.fout { border-color: var(--fout); } .fkeuze.goed { border-color: var(--goed); }
+  .fkeuze .naam { font-weight: 600; color: var(--navy); font-size: .92rem; text-align: center; }
+  .fknoppen { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .fknoppen button { border: 1px solid var(--rand); background: #fff; border-radius: 7px; padding: 5px 10px; font-weight: 700; font-size: 1.02rem; color: var(--navy); min-width: 60px; }
+  .fknoppen button[aria-pressed="true"] { background: var(--navy2); color: #fff; border-color: var(--navy2); }
+
+  @media (max-width: 760px) {
+    .app { display: flex; flex-direction: column; align-items: stretch; }
+    .paneel { display: contents; }
+    .kaart.kies { order: 1; }
+    .kaart.podium { order: 2; }
+    .kaart.uitleg { order: 3; }
+    .kaart.leg { order: 4; }
+    /* spel: eerst het speelveld, dan Controleer en de feedback */
+    [data-paneel="spel"] .kaart.podium { order: 1; }
+    [data-paneel="spel"] .kaart.kies { order: 2; }
+    .scherm { padding: 8px; }
+    .onder { grid-template-columns: 1fr; }
+    .weeg svg { max-width: 220px; margin: 0 auto; }
+    .regel .lab { width: 100%; }
+    .vak { width: 146px; padding: 6px 4px; }
+    .toestanden { gap: 2px; }
+    .toestanden button { padding: 2px 4px; font-size: .76rem; }
+  }
+</style>
+</head>
+<body>
+<nav class="tabs" role="tablist" aria-label="Onderdeel">
+  <button role="tab" data-tab="stappen" aria-selected="true">Stap voor stap</button>
+  <button role="tab" data-tab="spel" aria-selected="false">Spel · Stel de vergelijking op</button>
+</nav>
+
+<main class="scherm">
+  <!-- ===== Stap voor stap ===== -->
+  <section data-paneel="stappen" class="app">
+    <div class="kaart podium">
+      <p class="zin" id="v-zin"></p>
+      <div class="regel" id="v-schema-regel"><span class="lab">Reactieschema</span><span class="inhoud" id="v-schema"></span></div>
+      <div class="regel" id="v-vgl-regel"><span class="lab">Reactievergelijking</span><span class="inhoud" id="v-vgl"></span></div>
+      <div class="vgl" id="v-deeltjes"></div>
+      <div class="onderschrift" id="v-uitleg" aria-live="polite"></div>
+      <div class="onder" id="v-onder">
+        <div>
+          <table class="telling" id="v-telling"></table>
+          <p class="legenda-zout" id="v-leg-zout" hidden><i></i>Formule-eenheid van een zout: een zout bestaat uit ionen in een rooster, niet uit moleculen.</p>
+        </div>
+        <div class="weeg" id="v-weeg"></div>
+      </div>
+    </div>
+    <div class="paneel">
+      <div class="kaart kies">
+        <h2>Kies een reactie</h2>
+        <select id="v-keuze" aria-label="Reactie"></select>
+        <div class="knoppen">
+          <button class="hoofd" id="v-start">▶ Start</button>
+          <button id="v-opnieuw">↺ Opnieuw</button>
+        </div>
+        <div class="knoppen">
+          <button id="v-terug" aria-label="Vorige stap">◀ Vorige</button>
+          <button id="v-verder" aria-label="Volgende stap">Volgende ▶</button>
+        </div>
+      </div>
+      <div class="kaart uitleg stappen-kaart">
+        <h2>Stappenplan</h2>
+        <ol class="stappen" id="v-stappen"></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Spel ===== -->
+  <section data-paneel="spel" hidden>
+    <div class="kaart start-spel" id="s-startscherm">
+      <h2>Spel: Stel de reactievergelijking op</h2>
+      <p>Je leest een zin over een reactie. Daarna stel je in drie stappen de kloppende reactievergelijking op:</p>
+      <ol>
+        <li><b>Reactieschema:</b> zet de beginstoffen links en de reactieproducten rechts, met hun toestand.</li>
+        <li><b>Formules:</b> kies bij elke stof de goede formule.</li>
+        <li><b>Kloppend maken:</b> zet met ▲ en ▼ de coëfficiënten goed, zodat links en rechts evenveel atomen van elke soort staan.</li>
+      </ol>
+      <ul>
+        <li>Je krijgt <b>5 reacties</b>.</li>
+        <li>Per stap mag je <b>twee keer</b> op Controleer klikken.</li>
+        <li>Alle stappen in één keer goed: <b>2 punten</b>. Goed bij de tweede keer: <b>1 punt</b>.</li>
+        <li>Een stap twee keer fout: 0 punten. Je ziet dan het goede antwoord met uitleg en maakt de reactie verder af.</li>
+      </ul>
+      <button class="groot-knop" id="s-begin">Start</button>
+    </div>
+    <div class="kaart resultaat" id="s-resultaat" hidden></div>
+    <div id="s-speelscherm" hidden>
+      <div class="spelbalk">
+        <strong>Reactievergelijkingen</strong>
+        <span id="s-vraag"></span>
+        <span class="voortgang" id="s-voortgang" aria-hidden="true"></span>
+        <span>Score: <strong id="s-punten">0</strong></span>
+        <span class="pogingslabel" id="s-poging"></span>
+        <button type="button" class="stop" id="s-stop">Stoppen</button>
+      </div>
+      <div class="app">
+        <div class="kaart podium">
+          <div class="stapkop" id="s-stapkop"></div>
+          <p class="zin" id="s-zin"></p>
+          <div class="regel" id="s-schema-regel" hidden><span class="lab">Reactieschema</span><span class="inhoud" id="s-schema"></span></div>
+          <div class="regel" id="s-vgl-regel" hidden><span class="lab">Reactievergelijking</span><span class="inhoud" id="s-vgl"></span></div>
+          <div id="s-werk"></div>
+        </div>
+        <div class="paneel">
+          <div class="kaart kies">
+            <div class="knoppen" style="margin-top:0">
+              <button class="hoofd" id="s-controleer">Controleer</button>
+            </div>
+          </div>
+          <div class="kaart uitleg">
+            <h2>Feedback</h2>
+            <div class="feedback" id="s-feedback"></div>
+          </div>
+          <div class="kaart leg">
+            <h2>Zo werkt het</h2>
+            <ul class="instructie" id="s-uitleg"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ===================== menu ===================== */
+const params = new URLSearchParams(location.search);
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false"));
+  document.querySelectorAll("[data-paneel]").forEach(p => p.hidden = p.dataset.paneel !== b.dataset.tab);
+  if (b.dataset.tab !== "stappen") vPauze();
+}));
+
+/* ===================== gegevens: elementen =====================
+   Kleuren van de bolletjes (met legenda in de telling), atoommassa's (u, Binas) voor de weegschaal. */
+const EL = {
+  H:  { naam: "waterstof", kleur: "#ffffff", tekst: "#14213a", r: .72, m: 1.008 },
+  Li: { naam: "lithium",   kleur: "#d6a6ef", tekst: "#14213a", m: 6.94 },
+  C:  { naam: "koolstof",  kleur: "#454a52", tekst: "#ffffff", m: 12.01 },
+  N:  { naam: "stikstof",  kleur: "#3a62d8", tekst: "#ffffff", m: 14.01 },
+  O:  { naam: "zuurstof",  kleur: "#e0362c", tekst: "#ffffff", m: 16.00 },
+  Na: { naam: "natrium",   kleur: "#8e5bd0", tekst: "#ffffff", m: 22.99 },
+  Mg: { naam: "magnesium", kleur: "#a6dc62", tekst: "#14213a", m: 24.31 },
+  Al: { naam: "aluminium", kleur: "#c3b2b2", tekst: "#14213a", m: 26.98 },
+  S:  { naam: "zwavel",    kleur: "#f2d21b", tekst: "#14213a", m: 32.06 },
+  Cl: { naam: "chloor",    kleur: "#1f9e45", tekst: "#ffffff", m: 35.45 },
+  K:  { naam: "kalium",    kleur: "#6d35b3", tekst: "#ffffff", m: 39.10 },
+  Ca: { naam: "calcium",   kleur: "#9cc8ea", tekst: "#14213a", m: 40.08 },
+  Fe: { naam: "ijzer",     kleur: "#b0542a", tekst: "#ffffff", m: 55.85 },
+  Cu: { naam: "koper",     kleur: "#e3a052", tekst: "#14213a", m: 63.55 },
+  Zn: { naam: "zink",      kleur: "#7c84b8", tekst: "#ffffff", m: 65.38 },
+  Ag: { naam: "zilver",    kleur: "#d3d6dc", tekst: "#14213a", m: 107.9 },
+  Hg: { naam: "kwik",      kleur: "#9aa3b8", tekst: "#14213a", m: 200.6 }
+};
+const METALEN = ["Li", "Na", "K", "Mg", "Ca", "Al", "Fe", "Cu", "Zn", "Ag", "Hg"];
+const straal = sym => EL[sym].r || 1;
+// symbolen die leerlingen vaak verwarren, met de naam als het een echt element is
+const ANDER_EL = { I: "jood", F: "fluor", Mn: "mangaan", Ni: "nikkel", Ne: "neon", Co: "kobalt", Sn: "tin", Au: "goud",
+  Ag: "zilver", Am: "americium", C: "koolstof", K: "kalium", S: "zwavel", N: "stikstof", W: "wolfraam", He: "helium",
+  Zn: "zink", Ca: "calcium", Na: "natrium", Cu: "koper" };
+const VERWAR = { Fe: ["I", "F"], Mg: ["Mn", "Ma"], Na: ["N", "Ni"], K: ["Ka", "Ca"], Ca: ["C", "K"], Al: ["Ag", "Am"],
+  Cu: ["Co", "Ko"], Zn: ["Sn", "Z"], Ag: ["Zi", "Au"], Hg: ["K", "Kw"], Li: ["L", "Lt"], C: ["K", "Co"], S: ["Z", "Zn"],
+  H: ["W", "He"], O: ["Z", "Zu"], N: ["S", "St"], Cl: ["C", "Ch"] };
+const ION = { Li: "Li⁺", Na: "Na⁺", K: "K⁺", Mg: "Mg²⁺", Ca: "Ca²⁺", Al: "Al³⁺", Zn: "Zn²⁺", Ag: "Ag⁺", O: "O²⁻", S: "S²⁻", Cl: "Cl⁻", N: "N³⁻" };
+const SUP = { 1: "⁺", 2: "²⁺", 3: "³⁺", "-1": "⁻", "-2": "²⁻", "-3": "³⁻" };
+
+/* ===================== gegevens: stoffen =====================
+   naam; ionen = [lading metaalion, lading niet-metaalion] bij zouten;
+   vorm = bouwplan van een molecuul: [symbool, ouder, hoek in graden (0 = rechts, 90 = omlaag)];
+   fout = foute formules met de reden waarom ze fout zijn; uitleg = waarom de formule klopt. */
+const STOFFEN = {
+  // metalen en niet-metalen die je met alleen het symbool schrijft
+  Fe: { naam: "ijzer" }, Mg: { naam: "magnesium" }, Na: { naam: "natrium" }, K: { naam: "kalium" }, Ca: { naam: "calcium" },
+  Al: { naam: "aluminium" }, Cu: { naam: "koper" }, Zn: { naam: "zink" }, Ag: { naam: "zilver" }, Hg: { naam: "kwik" },
+  Li: { naam: "lithium" }, C: { naam: "koolstof" }, S: { naam: "zwavel" },
+  // elementen die uit moleculen van twee atomen bestaan
+  H2: { naam: "waterstof" }, O2: { naam: "zuurstof" }, N2: { naam: "stikstof" }, Cl2: { naam: "chloor" },
+  // zouten
+  Fe2O3: { naam: "ijzer(III)oxide", ionen: [3, -2] }, FeCl3: { naam: "ijzer(III)chloride", ionen: [3, -1] },
+  FeS: { naam: "ijzer(II)sulfide", ionen: [2, -2] }, MgO: { naam: "magnesiumoxide", ionen: [2, -2] },
+  MgCl2: { naam: "magnesiumchloride", ionen: [2, -1] }, Mg3N2: { naam: "magnesiumnitride", ionen: [2, -3] },
+  NaCl: { naam: "natriumchloride", ionen: [1, -1] }, Na2O: { naam: "natriumoxide", ionen: [1, -2] },
+  KCl: { naam: "kaliumchloride", ionen: [1, -1] }, Li2O: { naam: "lithiumoxide", ionen: [1, -2] },
+  CaO: { naam: "calciumoxide", ionen: [2, -2] }, CaCl2: { naam: "calciumchloride", ionen: [2, -1] },
+  Al2O3: { naam: "aluminiumoxide", ionen: [3, -2] }, AlCl3: { naam: "aluminiumchloride", ionen: [3, -1] },
+  CuO: { naam: "koper(II)oxide", ionen: [2, -2] }, Cu2S: { naam: "koper(I)sulfide", ionen: [1, -2] },
+  ZnO: { naam: "zinkoxide", ionen: [2, -2] }, ZnS: { naam: "zinksulfide", ionen: [2, -2] },
+  Ag2O: { naam: "zilveroxide", ionen: [1, -2] }, Ag2S: { naam: "zilversulfide", ionen: [1, -2] },
+  HgO: { naam: "kwik(II)oxide", ionen: [2, -2] },
+  // moleculaire stoffen
+  H2O: { naam: "water", vorm: [["O"], ["H", 0, 135], ["H", 0, 45]],
+    uitleg: "Een watermolecuul heeft 2 H-atomen en 1 O-atoom: H₂O.",
+    fout: { H2O2: "H₂O₂ is waterstofperoxide, een andere stof.", HO: "Een watermolecuul heeft 2 H-atomen, niet 1.", H2O3: "Een watermolecuul heeft maar 1 O-atoom." } },
+  H2O2: { naam: "waterstofperoxide", vorm: [["O"], ["O", 0, 0], ["H", 0, 135], ["H", 1, -45]],
+    uitleg: "De formule van waterstofperoxide staat in de zin: H₂O₂ (2 H-atomen en 2 O-atomen).",
+    fout: { H2O: "H₂O is water, een andere stof. Kijk naar de formule in de zin.", HO2: "Waterstofperoxide heeft 2 H-atomen. Kijk naar de formule in de zin.", H2O3: "Waterstofperoxide heeft 2 O-atomen. Kijk naar de formule in de zin." } },
+  CO2: { naam: "koolstofdioxide", vorm: [["O"], ["C", 0, 0], ["O", 1, 0]],
+    uitleg: "Koolstofdioxide: di = 2, dus 1 C-atoom en 2 O-atomen: CO₂.",
+    fout: { CO: "CO is koolstofmonoxide (mono = 1). Kijk naar het voorvoegsel in de naam.", C2O: "Het voorvoegsel di hoort bij oxide: het gaat om het aantal O-atomen, niet het aantal C-atomen.", CO3: "Tri = 3. Kijk naar het voorvoegsel in de naam." } },
+  CO: { naam: "koolstofmonoxide", vorm: [["C"], ["O", 0, 0]],
+    uitleg: "Koolstofmonoxide: mono = 1, dus 1 C-atoom en 1 O-atoom: CO.",
+    fout: { CO2: "CO₂ is koolstofdioxide (di = 2). Kijk naar het voorvoegsel in de naam.", C2O: "Er staat geen di in de naam: er is 1 C-atoom.", O: "Er hoort ook een C-atoom in: koolstof." } },
+  SO2: { naam: "zwaveldioxide", vorm: [["S"], ["O", 0, 155], ["O", 0, 25]],
+    uitleg: "Zwaveldioxide: di = 2, dus 1 S-atoom en 2 O-atomen: SO₂.",
+    fout: { SO: "Mono = 1. Kijk naar het voorvoegsel in de naam.", SO3: "SO₃ is zwaveltrioxide (tri = 3).", S2O: "Het voorvoegsel di hoort bij oxide: het gaat om het aantal O-atomen." } },
+  SO3: { naam: "zwaveltrioxide", vorm: [["S"], ["O", 0, 270], ["O", 0, 30], ["O", 0, 150]],
+    uitleg: "Zwaveltrioxide: tri = 3, dus 1 S-atoom en 3 O-atomen: SO₃.",
+    fout: { SO2: "SO₂ is zwaveldioxide (di = 2).", S3O: "Het voorvoegsel tri hoort bij oxide: het gaat om het aantal O-atomen.", SO4: "Tetra = 4. Kijk naar het voorvoegsel in de naam." } },
+  NO: { naam: "stikstofmonoxide", vorm: [["N"], ["O", 0, 0]],
+    uitleg: "Stikstofmonoxide: mono = 1, dus 1 N-atoom en 1 O-atoom: NO.",
+    fout: { NO2: "NO₂ is stikstofdioxide (di = 2).", N2O: "N₂O is distikstofmonoxide (lachgas): daar staat di vóór stikstof.", SO: "S is het symbool van zwavel, niet van stikstof." } },
+  NO2: { naam: "stikstofdioxide", vorm: [["N"], ["O", 0, 155], ["O", 0, 25]],
+    uitleg: "Stikstofdioxide: di = 2, dus 1 N-atoom en 2 O-atomen: NO₂.",
+    fout: { NO: "NO is stikstofmonoxide (mono = 1).", N2O: "Het voorvoegsel di hoort bij oxide: het gaat om het aantal O-atomen.", N2O2: "Er staat geen di vóór stikstof: er is 1 N-atoom." } },
+  H2S: { naam: "waterstofsulfide", vorm: [["S"], ["H", 0, 135], ["H", 0, 45]],
+    uitleg: "De formule van waterstofsulfide staat in de zin: H₂S (2 H-atomen en 1 S-atoom).",
+    fout: { HS: "Een molecuul waterstofsulfide heeft 2 H-atomen. Kijk naar de formule in de zin.", H2S2: "Er zit maar 1 S-atoom in. Kijk naar de formule in de zin.", H2SO: "Er zit geen O-atoom in waterstofsulfide." } },
+  HCl: { naam: "waterstofchloride", vorm: [["H"], ["Cl", 0, 0]],
+    uitleg: "Waterstof en chloor hebben allebei covalentie 1: een molecuul waterstofchloride is HCl.",
+    fout: { H2Cl: "Chloor heeft covalentie 1: het bindt maar 1 H-atoom.", HCl2: "Waterstof heeft covalentie 1: het bindt maar 1 Cl-atoom.", HC: "C is koolstof. Het symbool van chloor is Cl." } },
+  NH3: { naam: "ammoniak", vorm: [["N"], ["H", 0, 180], ["H", 0, 0], ["H", 0, 90]],
+    uitleg: "De formule van ammoniak staat in de zin: NH₃ (1 N-atoom en 3 H-atomen; stikstof heeft covalentie 3).",
+    fout: { N3H: "De 3 hoort bij H: ammoniak heeft 1 N-atoom en 3 H-atomen.", NH2: "Stikstof heeft covalentie 3: het bindt 3 H-atomen.", NH4: "Stikstof heeft covalentie 3: het bindt 3 H-atomen, niet 4." } },
+  CH4: { naam: "methaan", vorm: [["C"], ["H", 0, 0], ["H", 0, 90], ["H", 0, 180], ["H", 0, 270]],
+    uitleg: "De formule van methaan staat in de zin: CH₄ (koolstof heeft covalentie 4 en bindt 4 H-atomen).",
+    fout: { C4H: "De 4 hoort bij H: methaan heeft 1 C-atoom en 4 H-atomen.", CH2: "Koolstof heeft covalentie 4: het bindt 4 H-atomen.", CH3: "Koolstof heeft covalentie 4: het bindt 4 H-atomen." } },
+  C3H8: { naam: "propaan", vorm: [["C"], ["C", 0, 0], ["C", 1, 0], ["H", 0, 180], ["H", 0, 90], ["H", 0, 270], ["H", 1, 90], ["H", 1, 270], ["H", 2, 0], ["H", 2, 90], ["H", 2, 270]],
+    uitleg: "De formule van propaan staat in de zin: C₃H₈.",
+    fout: { C8H3: "Je hebt de getallen omgedraaid: propaan heeft 3 C-atomen en 8 H-atomen.", C3H6: "C₃H₆ is een andere stof. Kijk naar de formule in de zin.", CH4: "CH₄ is methaan. Kijk naar de formule van propaan in de zin." } },
+  C2H6: { naam: "ethaan", vorm: [["C"], ["C", 0, 0], ["H", 0, 180], ["H", 0, 90], ["H", 0, 270], ["H", 1, 0], ["H", 1, 90], ["H", 1, 270]],
+    uitleg: "De formule van ethaan staat in de zin: C₂H₆.",
+    fout: { C6H2: "Je hebt de getallen omgedraaid: ethaan heeft 2 C-atomen en 6 H-atomen.", C2H4: "C₂H₄ is een andere stof. Kijk naar de formule in de zin.", CH4: "CH₄ is methaan. Kijk naar de formule van ethaan in de zin." } },
+  C2H2: { naam: "ethyn", vorm: [["H"], ["C", 0, 0], ["C", 1, 0], ["H", 2, 0]],
+    uitleg: "De formule van ethyn staat in de zin: C₂H₂.",
+    fout: { CH: "Een molecuul ethyn heeft 2 C-atomen en 2 H-atomen. Kijk naar de formule in de zin.", C2H4: "C₂H₄ is een andere stof. Kijk naar de formule in de zin.", C2H6: "C₂H₆ is ethaan. Kijk naar de formule van ethyn in de zin." } },
+  C2H6O: { naam: "ethanol", vorm: [["C"], ["C", 0, 0], ["O", 1, 0], ["H", 2, 0], ["H", 0, 180], ["H", 0, 90], ["H", 0, 270], ["H", 1, 90], ["H", 1, 270]],
+    uitleg: "De formule van ethanol staat in de zin: C₂H₆O.",
+    fout: { C2H6: "C₂H₆ is ethaan: daar zit geen O-atoom in. Kijk naar de formule in de zin.", C6H2O: "Je hebt de getallen omgedraaid: ethanol heeft 2 C-atomen en 6 H-atomen.", C2H6O2: "Ethanol heeft maar 1 O-atoom. Kijk naar de formule in de zin." } }
+};
+
+/* Dingen die geen stof zijn (of een mengsel of voorwerp), als afleider in het reactieschema */
+const NEP = {
+  lucht:   { naam: "lucht", waarom: "Lucht is een mengsel van vooral stikstof en zuurstof. In het reactieschema zet je alleen de stof (of stoffen) uit de lucht die reageert." },
+  warmte:  { naam: "warmte", waarom: "Warmte is energie, geen stof. In een reactieschema staan alleen stoffen." },
+  licht:   { naam: "licht", waarom: "Licht is energie, geen stof. In een reactieschema staan alleen stoffen." },
+  stroom:  { naam: "elektrische stroom", waarom: "Elektrische stroom is nodig voor de reactie, maar het is energie, geen stof. In een reactieschema staan alleen stoffen." },
+  vlam:    { naam: "vlam", waarom: "Een vlam is geen stof: het is de plek waar de verbranding gebeurt en warmte en licht vrijkomen." },
+  vonk:    { naam: "vonk", waarom: "Een vonk start de reactie, maar is geen stof. In een reactieschema staan alleen stoffen." },
+  aardgas: { naam: "aardgas", waarom: "Aardgas is een mengsel. In het reactieschema zet je de stof die reageert: methaan." },
+  houtskool: { naam: "houtskool", waarom: "Houtskool is een mengsel dat vooral uit koolstof bestaat. In het reactieschema zet je de stof die reageert: koolstof." },
+  waterdamp: { naam: "waterdamp", waarom: "Waterdamp is water als gas. In een reactieschema schrijf je de naam van de stof (water) en de toestand apart erachter." },
+  stoom:   { naam: "stoom", waarom: "Stoom is water als gas. In een reactieschema schrijf je de naam van de stof (water) en de toestand apart erachter." },
+  roet:    { naam: "roet", waarom: "Roet is de naam van het zwarte poeder; de stof heet koolstof. In een reactieschema gebruik je de naam van de stof." },
+  bestek:  { naam: "bestek", waarom: "Bestek is een voorwerp, geen stof. De stof waar het bestek van gemaakt is, reageert." },
+  hoogoven: { naam: "hoogoven", waarom: "Een hoogoven is de plek waar de reactie gebeurt, geen stof." }
+};
+
+/* ===================== gegevens: reacties =====================
+   cat: soort (voor een evenwichtige ronde in het spel); l en r: [formule, toestand];
+   k: coëfficiënten (links dan rechts, kleinste gehele getallen); nep: afleiders in stap 1 van het spel. */
+const REACTIES = [
+  // vorming uit elementen
+  { id: "roest", cat: "vorming", zin: "Als ijzer roest, reageert het met zuurstof uit de lucht. Daarbij ontstaat vast ijzer(III)oxide.", l: [["Fe", "s"], ["O2", "g"]], r: [["Fe2O3", "s"]], k: [4, 3, 2], nep: ["lucht"] },
+  { id: "natriumchloride", cat: "vorming", zin: "Natrium reageert heftig met chloorgas. Er ontstaat vast natriumchloride; er komen veel warmte en licht vrij.", l: [["Na", "s"], ["Cl2", "g"]], r: [["NaCl", "s"]], k: [2, 1, 2], nep: ["warmte", "licht"] },
+  { id: "aluminiumchloride", cat: "vorming", zin: "Aluminiumfolie reageert met chloorgas tot vast aluminiumchloride. Er komt warmte vrij.", l: [["Al", "s"], ["Cl2", "g"]], r: [["AlCl3", "s"]], k: [2, 3, 2], nep: ["warmte"] },
+  { id: "ijzerchloride", cat: "vorming", zin: "IJzerwol gloeit fel op in chloorgas en geeft licht. IJzer reageert daarbij met chloor tot vast ijzer(III)chloride.", l: [["Fe", "s"], ["Cl2", "g"]], r: [["FeCl3", "s"]], k: [2, 3, 2], nep: ["licht"] },
+  { id: "ijzersulfide", cat: "vorming", zin: "Je verwarmt een mengsel van ijzerpoeder en zwavelpoeder. IJzer en zwavel reageren met elkaar; er ontstaat vast ijzer(II)sulfide.", l: [["Fe", "s"], ["S", "s"]], r: [["FeS", "s"]], k: [1, 1, 1], nep: ["warmte"] },
+  { id: "zinksulfide", cat: "vorming", zin: "Zinkpoeder en zwavelpoeder reageren na verwarmen heftig met elkaar. Daarbij ontstaat vast zinksulfide.", l: [["Zn", "s"], ["S", "s"]], r: [["ZnS", "s"]], k: [1, 1, 1], nep: ["warmte"] },
+  { id: "magnesiumnitride", cat: "vorming", zin: "Magnesium reageert bij hoge temperatuur met stikstof uit de lucht. Er ontstaat vast magnesiumnitride.", l: [["Mg", "s"], ["N2", "g"]], r: [["Mg3N2", "s"]], k: [3, 1, 1], nep: ["lucht"] },
+  { id: "ammoniak", cat: "vorming", zin: "In een fabriek reageren de gassen stikstof en waterstof met elkaar. Daarbij ontstaat het gas ammoniak (NH₃) en komt er warmte vrij.", l: [["N2", "g"], ["H2", "g"]], r: [["NH3", "g"]], k: [1, 3, 2], nep: ["warmte"] },
+  { id: "waterstofchloride", cat: "vorming", zin: "Een mengsel van waterstof en chloor ontploft als er licht op valt. Er ontstaat het gas waterstofchloride.", l: [["H2", "g"], ["Cl2", "g"]], r: [["HCl", "g"]], k: [1, 1, 2], nep: ["licht"] },
+  { id: "kaliumchloride", cat: "vorming", zin: "Kalium reageert met chloorgas. Er ontstaat vast kaliumchloride en er komt warmte vrij.", l: [["K", "s"], ["Cl2", "g"]], r: [["KCl", "s"]], k: [2, 1, 2], nep: ["warmte"] },
+  { id: "calciumchloride", cat: "vorming", zin: "Calcium reageert met chloorgas tot vast calciumchloride. Er komt warmte vrij.", l: [["Ca", "s"], ["Cl2", "g"]], r: [["CaCl2", "s"]], k: [1, 1, 1], nep: ["warmte"] },
+  { id: "lithiumoxide", cat: "vorming", zin: "Een vers stukje lithium wordt aan de lucht snel dof: lithium reageert met zuurstof uit de lucht tot vast lithiumoxide.", l: [["Li", "s"], ["O2", "g"]], r: [["Li2O", "s"]], k: [4, 1, 2], nep: ["lucht"] },
+  { id: "natriumoxide", cat: "vorming", zin: "Een vers stukje natrium wordt aan de lucht snel dof. Natrium reageert dan met zuurstof uit de lucht tot vast natriumoxide.", l: [["Na", "s"], ["O2", "g"]], r: [["Na2O", "s"]], k: [4, 1, 2], nep: ["lucht"] },
+  { id: "kopersulfide", cat: "vorming", zin: "Als je koper samen met zwavel verhit, reageren ze met elkaar. Er ontstaat vast koper(I)sulfide.", l: [["Cu", "s"], ["S", "s"]], r: [["Cu2S", "s"]], k: [2, 1, 1], nep: ["warmte"] },
+  { id: "zilversulfide", cat: "vorming", zin: "Zilveren bestek wordt na een tijdje zwart: zilver reageert met zwavel tot vast zilversulfide.", l: [["Ag", "s"], ["S", "s"]], r: [["Ag2S", "s"]], k: [2, 1, 1], nep: ["bestek"] },
+  { id: "magnesiumchloride", cat: "vorming", zin: "Magnesium reageert met chloorgas tot vast magnesiumchloride. Er komen warmte en licht vrij.", l: [["Mg", "s"], ["Cl2", "g"]], r: [["MgCl2", "s"]], k: [1, 1, 1], nep: ["licht"] },
+  { id: "methaan-maken", cat: "vorming", zin: "Vaste koolstof reageert bij hoge temperatuur met waterstof. Er ontstaat het gas methaan (CH₄).", l: [["C", "s"], ["H2", "g"]], r: [["CH4", "g"]], k: [1, 2, 1], nep: ["warmte"] },
+  // verbranding
+  { id: "magnesium", cat: "verbranding", zin: "Magnesiumlint verbrandt met een fel wit licht. Magnesium reageert met zuurstof; er ontstaat wit, vast magnesiumoxide.", l: [["Mg", "s"], ["O2", "g"]], r: [["MgO", "s"]], k: [2, 1, 2], nep: ["licht"] },
+  { id: "waterstof", cat: "verbranding", zin: "Een vonk laat waterstof verbranden met een knal. Waterstof reageert met zuurstof; daarbij ontstaat waterdamp.", l: [["H2", "g"], ["O2", "g"]], r: [["H2O", "g"]], k: [2, 1, 2], nep: ["vonk", "waterdamp"] },
+  { id: "methaan", cat: "verbranding", zin: "Aardgas bestaat vooral uit methaan (CH₄). Als methaan verbrandt, reageert het met zuurstof. Er ontstaan koolstofdioxide en waterdamp.", l: [["CH4", "g"], ["O2", "g"]], r: [["CO2", "g"], ["H2O", "g"]], k: [1, 2, 1, 2], nep: ["aardgas", "waterdamp"] },
+  { id: "propaan", cat: "verbranding", zin: "In een gasbrander verbrandt het gas propaan (C₃H₈). Propaan reageert met zuurstof; er ontstaan koolstofdioxide en waterdamp.", l: [["C3H8", "g"], ["O2", "g"]], r: [["CO2", "g"], ["H2O", "g"]], k: [1, 5, 3, 4], nep: ["vlam"] },
+  { id: "ethaan", cat: "verbranding", zin: "Het gas ethaan (C₂H₆) verbrandt met zuurstof. Er ontstaan koolstofdioxide en waterdamp, en er komt warmte vrij.", l: [["C2H6", "g"], ["O2", "g"]], r: [["CO2", "g"], ["H2O", "g"]], k: [2, 7, 4, 6], nep: ["warmte"] },
+  { id: "ethanol", cat: "verbranding", zin: "In een spiritusbrander verbrandt vloeibare ethanol (C₂H₆O). Ethanol reageert met zuurstof; er ontstaan koolstofdioxide en waterdamp.", l: [["C2H6O", "l"], ["O2", "g"]], r: [["CO2", "g"], ["H2O", "g"]], k: [1, 3, 2, 3], nep: ["vlam"] },
+  { id: "ethyn", cat: "verbranding", zin: "In een lasbrander verbrandt het gas ethyn (C₂H₂) met zuurstof. Er ontstaan koolstofdioxide en waterdamp; de vlam is meer dan 3000 °C heet.", l: [["C2H2", "g"], ["O2", "g"]], r: [["CO2", "g"], ["H2O", "g"]], k: [2, 5, 4, 2], nep: ["vlam"] },
+  { id: "koolstof", cat: "verbranding", zin: "Houtskool bestaat vooral uit koolstof. Als koolstof verbrandt, reageert het met zuurstof tot het gas koolstofdioxide.", l: [["C", "s"], ["O2", "g"]], r: [["CO2", "g"]], k: [1, 1, 1], nep: ["houtskool"] },
+  { id: "koolstofmonoxide", cat: "verbranding", zin: "Als koolstof verbrandt met te weinig lucht, reageert het met zuurstof tot het giftige gas koolstofmonoxide.", l: [["C", "s"], ["O2", "g"]], r: [["CO", "g"]], k: [2, 1, 2], nep: ["lucht"] },
+  { id: "zwavel", cat: "verbranding", zin: "Zwavel verbrandt met een blauwe vlam. Zwavel reageert met zuurstof tot het gas zwaveldioxide.", l: [["S", "s"], ["O2", "g"]], r: [["SO2", "g"]], k: [1, 1, 1], nep: ["vlam"] },
+  { id: "co-verbranden", cat: "verbranding", zin: "Het gas koolstofmonoxide verbrandt met een blauwe vlam. Het reageert met zuurstof tot koolstofdioxide.", l: [["CO", "g"], ["O2", "g"]], r: [["CO2", "g"]], k: [2, 1, 2], nep: ["vlam"] },
+  { id: "waterstofsulfide", cat: "verbranding", zin: "Het gas waterstofsulfide (H₂S) stinkt naar rotte eieren. Het verbrandt met zuurstof tot zwaveldioxide en waterdamp.", l: [["H2S", "g"], ["O2", "g"]], r: [["SO2", "g"], ["H2O", "g"]], k: [2, 3, 2, 2], nep: ["waterdamp"] },
+  { id: "aluminium", cat: "verbranding", zin: "Aluminiumpoeder verbrandt met een fel licht in zuurstof. Er ontstaat vast aluminiumoxide.", l: [["Al", "s"], ["O2", "g"]], r: [["Al2O3", "s"]], k: [4, 3, 2], nep: ["licht"] },
+  { id: "calcium", cat: "verbranding", zin: "Calcium verbrandt met een oranjerode vlam. Calcium reageert met zuurstof tot vast calciumoxide.", l: [["Ca", "s"], ["O2", "g"]], r: [["CaO", "s"]], k: [2, 1, 2], nep: ["vlam"] },
+  { id: "zink", cat: "verbranding", zin: "Zinkpoeder verbrandt in een vlam. Zink reageert met zuurstof tot wit, vast zinkoxide.", l: [["Zn", "s"], ["O2", "g"]], r: [["ZnO", "s"]], k: [2, 1, 2], nep: ["vlam"] },
+  { id: "koperoxide", cat: "verbranding", zin: "Als je koper sterk verhit in de lucht, reageert het met zuurstof. Er ontstaat zwart, vast koper(II)oxide.", l: [["Cu", "s"], ["O2", "g"]], r: [["CuO", "s"]], k: [2, 1, 2], nep: ["lucht"] },
+  // ontleding
+  { id: "water-ontleden", cat: "ontleding", zin: "Met elektrische stroom kun je vloeibaar water ontleden. Er ontstaan de gassen waterstof en zuurstof.", l: [["H2O", "l"]], r: [["H2", "g"], ["O2", "g"]], k: [2, 2, 1], nep: ["stroom"] },
+  { id: "waterstofperoxide", cat: "ontleding", zin: "Waterstofperoxide (H₂O₂), opgelost in water, ontleedt langzaam. Er ontstaan vloeibaar water en zuurstofgas.", l: [["H2O2", "aq"]], r: [["H2O", "l"], ["O2", "g"]], k: [2, 2, 1], nep: ["warmte"] },
+  { id: "kwikoxide", cat: "ontleding", zin: "Als je vast kwik(II)oxide verhit, ontleedt het. Er ontstaan vloeibaar kwik en zuurstofgas.", l: [["HgO", "s"]], r: [["Hg", "l"], ["O2", "g"]], k: [2, 2, 1], nep: ["warmte"] },
+  { id: "zilveroxide", cat: "ontleding", zin: "Vast zilveroxide ontleedt bij verhitten. Er ontstaan vast zilver en zuurstofgas.", l: [["Ag2O", "s"]], r: [["Ag", "s"], ["O2", "g"]], k: [2, 4, 1], nep: ["warmte"] },
+  { id: "ammoniak-ontleden", cat: "ontleding", zin: "Het gas ammoniak (NH₃) ontleedt bij hoge temperatuur. Er ontstaan de gassen stikstof en waterstof.", l: [["NH3", "g"]], r: [["N2", "g"], ["H2", "g"]], k: [2, 1, 3], nep: ["warmte"] },
+  { id: "natriumchloride-ontleden", cat: "ontleding", zin: "Met elektrische stroom ontleed je gesmolten natriumchloride. Er ontstaan vloeibaar natrium en chloorgas.", l: [["NaCl", "l"]], r: [["Na", "l"], ["Cl2", "g"]], k: [2, 2, 1], nep: ["stroom"] },
+  { id: "aluminiumoxide-ontleden", cat: "ontleding", zin: "Aluminium maak je door gesmolten aluminiumoxide met elektrische stroom te ontleden. Er ontstaan vloeibaar aluminium en zuurstofgas.", l: [["Al2O3", "l"]], r: [["Al", "l"], ["O2", "g"]], k: [2, 4, 3], nep: ["stroom"] },
+  { id: "magnesiumchloride-ontleden", cat: "ontleding", zin: "Met elektrische stroom ontleed je gesmolten magnesiumchloride. Er ontstaan vloeibaar magnesium en chloorgas.", l: [["MgCl2", "l"]], r: [["Mg", "l"], ["Cl2", "g"]], k: [1, 1, 1], nep: ["stroom"] },
+  { id: "waterstofchloride-ontleden", cat: "ontleding", zin: "Het gas waterstofchloride ontleedt bij heel hoge temperatuur. Er ontstaan de gassen waterstof en chloor.", l: [["HCl", "g"]], r: [["H2", "g"], ["Cl2", "g"]], k: [2, 1, 1], nep: ["warmte"] },
+  // overige reacties
+  { id: "hoogoven-co", cat: "overig", zin: "In een hoogoven reageert vast ijzer(III)oxide met het gas koolstofmonoxide. Er ontstaan vloeibaar ijzer en koolstofdioxide.", l: [["Fe2O3", "s"], ["CO", "g"]], r: [["Fe", "l"], ["CO2", "g"]], k: [1, 3, 2, 3], nep: ["hoogoven"] },
+  { id: "hoogoven-c", cat: "overig", zin: "Vast ijzer(III)oxide reageert in een hoogoven met koolstof. Er ontstaan vloeibaar ijzer en koolstofdioxide.", l: [["Fe2O3", "s"], ["C", "s"]], r: [["Fe", "l"], ["CO2", "g"]], k: [2, 3, 4, 3], nep: ["hoogoven"] },
+  { id: "koper-winnen", cat: "overig", zin: "Vast koper(II)oxide reageert bij verhitten met koolstof. Er ontstaan vast koper en koolstofdioxide.", l: [["CuO", "s"], ["C", "s"]], r: [["Cu", "s"], ["CO2", "g"]], k: [2, 1, 2, 1], nep: ["warmte"] },
+  { id: "koperoxide-waterstof", cat: "overig", zin: "Je leidt waterstof over heet, vast koper(II)oxide. Er ontstaan vast koper en waterdamp.", l: [["CuO", "s"], ["H2", "g"]], r: [["Cu", "s"], ["H2O", "g"]], k: [1, 1, 1, 1], nep: ["waterdamp"] },
+  { id: "magnesium-co2", cat: "overig", zin: "Brandend magnesium blijft branden in koolstofdioxide. Magnesium reageert met koolstofdioxide; er ontstaan vast magnesiumoxide en zwarte, vaste koolstof (roet).", l: [["Mg", "s"], ["CO2", "g"]], r: [["MgO", "s"], ["C", "s"]], k: [2, 1, 2, 1], nep: ["roet"] },
+  { id: "magnesium-stoom", cat: "overig", zin: "Heet magnesium reageert met stoom. Er ontstaan vast magnesiumoxide en waterstofgas.", l: [["Mg", "s"], ["H2O", "g"]], r: [["MgO", "s"], ["H2", "g"]], k: [1, 1, 1, 1], nep: ["stoom"] },
+  { id: "automotor", cat: "overig", zin: "In een automotor is het zo heet dat stikstof en zuurstof uit de lucht met elkaar reageren. Er ontstaat het gas stikstofmonoxide.", l: [["N2", "g"], ["O2", "g"]], r: [["NO", "g"]], k: [1, 1, 2], nep: ["lucht"] },
+  { id: "stikstofdioxide", cat: "overig", zin: "Het gas stikstofmonoxide reageert in de lucht met zuurstof. Er ontstaat het bruine gas stikstofdioxide.", l: [["NO", "g"], ["O2", "g"]], r: [["NO2", "g"]], k: [2, 1, 2], nep: ["lucht"] },
+  { id: "zwaveltrioxide", cat: "overig", zin: "In een fabriek reageert het gas zwaveldioxide met zuurstof. Er ontstaat het gas zwaveltrioxide.", l: [["SO2", "g"], ["O2", "g"]], r: [["SO3", "g"]], k: [2, 1, 2], nep: ["warmte"] },
+  { id: "methaan-stoom", cat: "overig", zin: "Methaan (CH₄) reageert bij hoge temperatuur met stoom. Er ontstaan de gassen koolstofmonoxide en waterstof.", l: [["CH4", "g"], ["H2O", "g"]], r: [["CO", "g"], ["H2", "g"]], k: [1, 1, 1, 3], nep: ["stoom"] },
+  { id: "stikstof-zuurstof", cat: "overig", zin: "Bij een bliksemflits is het zo heet dat stikstof en zuurstof met elkaar reageren tot het bruine gas stikstofdioxide.", l: [["N2", "g"], ["O2", "g"]], r: [["NO2", "g"]], k: [1, 2, 2], nep: ["licht"] }
+];
+const REACTIE = Object.fromEntries(REACTIES.map(r => [r.id, r]));
+
+/* ===================== voorbeelden (Stap voor stap) =====================
+   stappen: [term (0 = eerste stof links), nieuwe coëfficiënt, atoomsoort, uitleg] */
+const VOORBEELDEN = [
+  { id: "roest", titel: "IJzer roest", zin: "Als ijzer roest, reageert het met zuurstof uit de lucht. Daarbij ontstaat ijzer(III)oxide (Fe₂O₃).",
+    stappen: [
+      [2, 2, "O", "Begin bij O. Links zitten 2 O-atomen in één molecuul O₂, rechts 3 in één Fe₂O₃. Het kleinste getal dat in allebei past is 6. Zet een 2 vóór Fe₂O₃: rechts 2 × 3 = 6 O-atomen."],
+      [1, 3, "O", "Links moeten ook 6 O-atomen komen. Eén molecuul O₂ heeft er 2, dus je hebt 3 moleculen O₂ nodig: 3 × 2 = 6."],
+      [0, 4, "Fe", "Nu Fe. Rechts zitten 2 × 2 = 4 Fe-atomen (in 2 Fe₂O₃). Zet een 4 vóór Fe: links ook 4 Fe-atomen."]] },
+  { id: "waterstof", titel: "Waterstof verbrandt",
+    stappen: [
+      [2, 2, "O", "Begin bij O. Links 2 O-atomen (in O₂), rechts maar 1 (in H₂O). Zet een 2 vóór H₂O: rechts 2 O-atomen. Let op: rechts heb je nu ook 2 × 2 = 4 H-atomen."],
+      [0, 2, "H", "Links zitten 2 H-atomen, rechts 4. Eén molecuul H₂ heeft 2 H-atomen, dus zet een 2 vóór H₂: links 2 × 2 = 4."]] },
+  { id: "magnesium", titel: "Magnesium verbrandt",
+    stappen: [
+      [2, 2, "O", "Begin bij O. Links 2 O-atomen (in O₂), rechts 1 (in MgO). Zet een 2 vóór MgO: rechts 2 O-atomen, maar nu ook 2 Mg-atomen."],
+      [0, 2, "Mg", "Rechts zitten 2 Mg-atomen, links 1. Zet een 2 vóór Mg."]] },
+  { id: "natriumchloride", titel: "Natrium en chloor",
+    stappen: [
+      [2, 2, "Cl", "Begin bij Cl. Links 2 Cl-atomen (in Cl₂), rechts 1 (in NaCl). Zet een 2 vóór NaCl: rechts 2 Cl, maar nu ook 2 Na."],
+      [0, 2, "Na", "Rechts zitten 2 Na-atomen, links 1. Zet een 2 vóór Na."]] },
+  { id: "ammoniak", titel: "Ammoniak maken",
+    stappen: [
+      [2, 2, "N", "Begin bij N. Links 2 N-atomen (in N₂), rechts 1 (in NH₃). Zet een 2 vóór NH₃: rechts 2 N-atomen en 2 × 3 = 6 H-atomen."],
+      [1, 3, "H", "Links 2 H-atomen, rechts 6. Eén molecuul H₂ heeft 2 H-atomen, dus je hebt 3 moleculen H₂ nodig: 3 × 2 = 6."]] },
+  { id: "methaan", titel: "Methaan verbrandt",
+    stappen: [
+      [3, 2, "H", "C klopt al: links 1, rechts 1. Dan H: links 4 (in CH₄), rechts 2 (in H₂O). Zet een 2 vóór H₂O: rechts 2 × 2 = 4 H-atomen."],
+      [1, 2, "O", "O als laatste, want O zit rechts in twee stoffen. Rechts: 2 (in CO₂) + 2 × 1 (in 2 H₂O) = 4 O-atomen. Links heb je dan 2 moleculen O₂ nodig: 2 × 2 = 4."]] },
+  { id: "waterstofperoxide", titel: "Waterstofperoxide ontleedt",
+    stappen: [
+      [1, 2, "O", "H klopt al (2 = 2). O niet: links 2, rechts 1 + 2 = 3. Links is het aantal O-atomen altijd even (2 per H₂O₂). Zet een 2 vóór H₂O: rechts 2 + 2 = 4 O-atomen en 4 H-atomen."],
+      [0, 2, "H", "Links zijn nu 4 H-atomen en 4 O-atomen nodig: 2 moleculen H₂O₂ (2 × 2 = 4 H en 2 × 2 = 4 O)."]] },
+  { id: "propaan", titel: "Propaan verbrandt",
+    stappen: [
+      [2, 3, "C", "Begin bij C: links 3 (in C₃H₈), rechts 1 (in CO₂). Zet een 3 vóór CO₂."],
+      [3, 4, "H", "Dan H: links 8, rechts 2 (in H₂O). Zet een 4 vóór H₂O: 4 × 2 = 8 H-atomen."],
+      [1, 5, "O", "O als laatste, want O zit rechts in twee stoffen. Rechts: 3 × 2 + 4 × 1 = 10 O-atomen. Links heb je 5 moleculen O₂ nodig: 5 × 2 = 10."]] }
+];
+
+/* ===================== hulpfuncties ===================== */
+const SUB = { 0: "₀", 1: "₁", 2: "₂", 3: "₃", 4: "₄", 5: "₅", 6: "₆", 7: "₇", 8: "₈", 9: "₉" };
+const toon = f => f.replace(/\d/g, d => SUB[d]);
+const parse = f => [...f.matchAll(/([A-Z][a-z]?)(\d*)/g)].map(m => [m[1], m[2] ? +m[2] : 1]);
+const TOEST = { s: "vast", l: "vloeibaar", g: "gas", aq: "opgelost in water" };
+const hoofdletter = s => s.startsWith("ij") ? "IJ" + s.slice(2) : s[0].toUpperCase() + s.slice(1);
+const lijst = a => a.length <= 1 ? (a[0] || "") : a.slice(0, -1).join(", ") + " en " + a.at(-1);
+const meervoud = (n, enk, mv) => n === 1 ? enk : mv;
+const ggd = (a, b) => b ? ggd(b, a % b) : a;
+const schud = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const naamVan = f => STOFFEN[f].naam;
+
+function soort(f) {
+  const s = STOFFEN[f], p = parse(f);
+  if (s.ionen) return "zout";
+  if (p.length === 1 && p[0][1] === 1) return METALEN.includes(f) ? "metaal" : "atoom";
+  if (p.length === 1 && p[0][1] === 2) return "twee";
+  return "molecuul";
+}
+const deeltjeWoord = (f, n = 1) => ({ zout: meervoud(n, "formule-eenheid", "formule-eenheden"), metaal: meervoud(n, "atoom", "atomen"), atoom: meervoud(n, "atoom", "atomen") }[soort(f)] || meervoud(n, "molecuul", "moleculen"));
+
+// telling van de atomen: { sym: [links, rechts] } in de volgorde waarin ze voorkomen
+function telAtomen(termen, coef) {
+  const t = {};
+  termen.forEach(([f, , kant], i) => parse(f).forEach(([sym, n]) => {
+    t[sym] = t[sym] || [0, 0];
+    t[sym][kant === "l" ? 0 : 1] += n * coef[i];
+  }));
+  return t;
+}
+const termenVan = R => [...R.l.map(([f, t]) => [f, t, "l"]), ...R.r.map(([f, t]) => [f, t, "r"])];
+const klopt = t => Object.values(t).every(([a, b]) => a === b);
+
+/* ===================== deeltjes tekenen =====================
+   Elk deeltje is een groepje bolletjes. Een zout tekenen we als formule-eenheid in een gestippeld kader. */
+const vormCache = {};
+function vorm(f) {
+  if (vormCache[f]) return vormCache[f];
+  const s = STOFFEN[f] || {}, p = parse(f);
+  let at;
+  if (s.vorm) at = boom(s.vorm);
+  else if (p.length === 1) at = p[0][1] === 1 ? [{ sym: p[0][0], x: 0, y: 0, r: straal(p[0][0]) }] : boom([[p[0][0]], [p[0][0], 0, 0]]);
+  else at = zoutVorm(p);
+  const zout = soort(f) === "zout", pad = zout ? .35 : .08;
+  const minx = Math.min(...at.map(a => a.x - a.r)) - pad, miny = Math.min(...at.map(a => a.y - a.r)) - pad;
+  const maxx = Math.max(...at.map(a => a.x + a.r)) + pad, maxy = Math.max(...at.map(a => a.y + a.r)) + pad;
+  return vormCache[f] = { at: at.map(a => ({ ...a, x: a.x - minx, y: a.y - miny })), w: maxx - minx, h: maxy - miny, zout };
+}
+function boom(plan) {
+  const at = [];
+  plan.forEach(([sym, ouder, hoek], i) => {
+    const r = straal(sym);
+    if (i === 0) return at.push({ sym, x: 0, y: 0, r });
+    const o = at[ouder], d = .84 * (o.r + r), a = hoek * Math.PI / 180;
+    at.push({ sym, x: o.x + Math.cos(a) * d, y: o.y + Math.sin(a) * d, r });
+  });
+  return at;
+}
+// formule-eenheid van een zout: ionen om en om tegen elkaar
+function zoutVorm([[m, a], [x, b]]) {
+  const d = 1.84, at = [];
+  if (a === 1 || b === 1) {
+    const [mid, rond, n] = a === 1 ? [m, x, b] : [x, m, a];
+    at.push({ sym: mid, x: 0, y: 0, r: 1 });
+    [0, 180, 90, 270].slice(0, n).forEach(h => at.push({ sym: rond, x: Math.cos(h * Math.PI / 180) * d, y: Math.sin(h * Math.PI / 180) * d, r: 1 }));
+    return at;
+  }
+  // dambordpatroon (bijv. Fe₂O₃, Al₂O₃, Mg₃N₂)
+  const n = a + b, kol = Math.ceil(n / 2), cellen = [];
+  for (let i = 0; i < n; i++) cellen.push([i % kol, Math.floor(i / kol)]);
+  const even = cellen.filter(([c, r]) => (c + r) % 2 === 0).length;
+  const [s0, s1] = even === Math.max(a, b) ? (a >= b ? [m, x] : [x, m]) : (a >= b ? [x, m] : [m, x]);
+  cellen.forEach(([c, r]) => at.push({ sym: (c + r) % 2 === 0 ? s0 : s1, x: c * d, y: r * d, r: 1 }));
+  return at;
+}
+function bolSVG(sym, cx, cy, r) {
+  const e = EL[sym], fs = r * (sym.length > 1 ? .78 : .95);
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${e.kleur}" stroke="rgba(20,33,58,.45)" stroke-width="1.2"/>` +
+    `<circle cx="${cx - r * .32}" cy="${cy - r * .34}" r="${r * .28}" fill="#fff" opacity=".35"/>` +
+    `<text class="bol-tekst" x="${cx}" y="${cy + .5}" font-size="${fs}" fill="${e.tekst}">${sym}</text>`;
+}
+function deeltjeSVG(v, R) {
+  let s = v.zout ? `<rect class="zout-kader" x="1" y="1" width="${v.w * R - 2}" height="${v.h * R - 2}" rx="${R * .5}"/>` : "";
+  v.at.forEach(a => s += bolSVG(a.sym, a.x * R, a.y * R, a.r * R));
+  return s;
+}
+const smal = () => window.innerWidth < 560;
+// n deeltjes van stof f in een raster; deeltjes vanaf 'nieuwVanaf' komen erbij met een animatie
+function deeltjesSVG(f, n, nieuwVanaf = Infinity) {
+  const R = smal() ? 9 : 12, gap = R * .8, v = vorm(f), pw = v.w * R, ph = v.h * R;
+  const maxW = smal() ? 150 : 210;
+  const kol = Math.max(1, Math.min(n, Math.floor((maxW + gap) / (pw + gap))));
+  const rijen = Math.ceil(n / kol);
+  const W = kol * pw + (kol - 1) * gap, H = rijen * ph + (rijen - 1) * gap;
+  let s = `<svg class="deeltjes" width="${W.toFixed(1)}" height="${H.toFixed(1)}" viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}" aria-hidden="true">`;
+  for (let k = 0; k < n; k++) {
+    const rij = Math.floor(k / kol), inRij = rij === rijen - 1 ? n - rij * kol : kol;
+    const x = (kol - inRij) * (pw + gap) / 2 + (k % kol) * (pw + gap), y = rij * (ph + gap);
+    s += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><g class="deeltje${k >= nieuwVanaf ? " nieuw" : ""}">${deeltjeSVG(v, R)}</g></g>`;
+  }
+  return s + "</svg>";
+}
+const miniBol = sym => `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">${bolSVG(sym, 11, 11, 10)}</svg>`;
+
+// teksten van schema en vergelijking
+const schemaTekst = termen => {
+  const deel = kant => termen.filter(t => t[2] === kant).map(([f, t]) => `${naamVan(f)} <span class="toest">(${t})</span>`).join(" + ");
+  return `${deel("l")} → ${deel("r")}`;
+};
+function vglTekst(termen, coef, nadruk = -1) {
+  const deel = kant => termen.map((t, i) => [t, i]).filter(([t]) => t[2] === kant).map(([[f, t], i]) => {
+    const c = coef ? (coef[i] === 1 ? "" : `<span class="co"${i === nadruk ? ' style="text-decoration:underline"' : ""}>${coef[i]}</span> `) : "";
+    return `${c}${toon(f)} <span class="toest">(${t})</span>`;
+  }).join(" + ");
+  return `${deel("l")} → ${deel("r")}`;
+}
+// platte tekst van de vergelijking (voor het eindscherm)
+const vglPlat = (termen, coef) => {
+  const deel = kant => termen.map((t, i) => [t, i]).filter(([t]) => t[2] === kant).map(([[f, t], i]) => `${coef[i] === 1 ? "" : coef[i] + " "}${toon(f)} (${t})`).join(" + ");
+  return `${deel("l")} → ${deel("r")}`;
+};
+
+// blokken met formule en deeltjes; met 'stepper' krijgt elke stof ▲/▼-knoppen
+function vglBlokken(doel, termen, coef, { vorig, nadruk = -1, stepper = false, metCoef = true } = {}) {
+  const blok = ([f], i) => {
+    const c = coef[i], nieuw = vorig ? vorig[i] : Infinity;
+    const kop = stepper
+      ? `<div class="stepper"><button data-plus="${i}" aria-label="Meer ${naamVan(f)}" ${c >= 12 ? "disabled" : ""}>▲</button><span class="getal" aria-live="polite">${c}</span><button data-min="${i}" aria-label="Minder ${naamVan(f)}" ${c <= 1 ? "disabled" : ""}>▼</button></div>`
+      : metCoef ? `<span class="coef${c === 1 ? " een" : ""}">${c}</span>` : "";
+    return `<div class="term${i === nadruk ? " nadruk" : ""}" data-term="${i}">
+      <div class="t-kop">${kop}<span>${toon(f)}<span class="soort">${c} ${deeltjeWoord(f, c)}</span></span></div>
+      ${deeltjesSVG(f, c, nieuw)}</div>`;
+  };
+  const kant = k => `<div class="kant">${termen.map((t, i) => [t, i]).filter(([t]) => t[2] === k).map(([t, i]) => blok(t, i)).join('<span class="op">+</span>')}</div>`;
+  doel.innerHTML = kant("l") + '<span class="op">→</span>' + kant("r");
+}
+function tellingHTML(termen, coef, { vinkjes = true, nadrukEl = null } = {}) {
+  const t = telAtomen(termen, coef);
+  return `<thead><tr><th>Atoomsoort</th><th class="n">Links</th><th class="n">Rechts</th>${vinkjes ? "<th></th>" : ""}</tr></thead><tbody>` +
+    Object.entries(t).map(([sym, [a, b]]) => `<tr${sym === nadrukEl ? ' class="nadruk"' : ""}><td><span class="el">${miniBol(sym)}<span><b>${sym}</b> <small>${EL[sym].naam}</small></span></span></td>` +
+      `<td class="n">${a}</td><td class="n">${b}</td>${vinkjes ? `<td class="${a === b ? "ok" : "nok"}">${a === b ? "✓" : "✗"}</td>` : ""}</tr>`).join("") + "</tbody>";
+}
+// weegschaal: massa van alle getekende deeltjes links (vóór) en rechts (na)
+function weegHTML(termen, coef) {
+  const t = telAtomen(termen, coef);
+  let mL = 0, mR = 0;
+  Object.entries(t).forEach(([sym, [a, b]]) => { mL += a * EL[sym].m; mR += b * EL[sym].m; });
+  const gelijk = Math.abs(mL - mR) < 1e-6;
+  const hoek = gelijk ? 0 : Math.max(-14, Math.min(14, (mR - mL) / Math.max(mL, mR) * 40));
+  const L = 70, dy = L * Math.sin(hoek * Math.PI / 180), dx = L * Math.cos(hoek * Math.PI / 180);
+  const schaal = (x, y, tekst) => `<g class="schaal" style="transform: translate(${x}px, ${y}px)">
+      <line x1="0" y1="0" x2="-22" y2="34" stroke="#7d8ca3" stroke-width="1.3"/><line x1="0" y1="0" x2="22" y2="34" stroke="#7d8ca3" stroke-width="1.3"/>
+      <path d="M-30 34 h60 a30 9 0 0 1 -60 0z" fill="#dbe8f5" stroke="#2c5687" stroke-width="1.5"/>
+      <text x="0" y="60" text-anchor="middle" font-size="11" fill="#4a5a72" font-weight="600">${tekst}</text></g>`;
+  return `<svg viewBox="0 0 200 130" role="img" aria-label="${gelijk ? "De weegschaal is in evenwicht" : "De weegschaal hangt scheef"}">
+    <path d="M100 30 L88 118 h24 z" fill="#163a63"/><rect x="74" y="116" width="52" height="7" rx="3" fill="#11264a"/>
+    <g class="balk-arm" style="transform-origin: 100px 30px; transform: rotate(${hoek.toFixed(2)}deg)"><rect x="28" y="27" width="144" height="6" rx="3" fill="#2c5687"/></g>
+    ${schaal(100 - dx, 30 - dy, "vóór")}${schaal(100 + dx, 30 + dy, "na")}
+    <circle cx="100" cy="30" r="5" fill="#e8890c"/></svg>
+    <div class="uit ${gelijk ? "ok" : "nok"}">${gelijk ? "Massa vóór = massa na ✓" : "Massa vóór ≠ massa na"}</div>`;
+}
+
+/* ===================== Stap voor stap ===================== */
+const vEl = id => document.getElementById(id);
+const vs = { v: null, R: null, termen: [], stappen: [], i: 0, speelt: false, t: 0, laatst: 0, coefGetoond: null };
+
+function maakStappen(V) {
+  const R = REACTIE[V.id], termen = termenVan(R), n = termen.length;
+  const een = Array(n).fill(1), st = [];
+  const L = R.l.map(([f]) => naamVan(f)), Rn = R.r.map(([f]) => naamVan(f));
+  st.push({ titel: "De reactie", kort: "Lees de zin.", toon: 0, coef: een,
+    tekst: `Lees de zin. Welke ${meervoud(L.length, "stof is", "stoffen zijn")} er vóór de reactie? Dat ${meervoud(L.length, "is de beginstof", "zijn de beginstoffen")}. Welke ${meervoud(Rn.length, "stof ontstaat", "stoffen ontstaan")}? Dat ${meervoud(Rn.length, "is het reactieproduct", "zijn de reactieproducten")}.` });
+  // toestanden gegroepeerd
+  const groep = {};
+  termen.forEach(([f, t]) => (groep[t] = groep[t] || []).push(naamVan(f)));
+  const toestTekst = Object.entries(groep).map(([t, namen]) => `${TOEST[t]} (${t}): ${lijst(namen)}`).join("; ");
+  st.push({ titel: "Reactieschema", kort: "Namen: beginstoffen links, reactieproducten rechts.", toon: 1, coef: een,
+    tekst: `${hoofdletter(meervoud(L.length, "beginstof", "beginstoffen"))} ${lijst(L)} links van de pijl, ${meervoud(Rn.length, "reactieproduct", "reactieproducten")} ${lijst(Rn)} rechts. Achter elke stof de toestand: ${toestTekst}.` });
+  // formules
+  const notities = [...new Set(termen.map(([f]) => f))].map(f => {
+    const s = soort(f), N = hoofdletter(naamVan(f));
+    if (s === "metaal") return `${N} is een metaal: je schrijft alleen het symbool ${toon(f)}.`;
+    if (s === "atoom") return `${N} schrijf je met alleen het symbool ${toon(f)}.`;
+    if (s === "twee") return `${N} bestaat uit moleculen ${toon(f)}.`;
+    if (s === "zout") { const [[m, a], [x, b]] = parse(f), [qm, qx] = STOFFEN[f].ionen; return `${N} is een zout van ${m}${SUP[qm]} en ${x}${SUP[qx]}: ${toon(f)}.`; }
+    return STOFFEN[f].uitleg.replace(/^De formule van (\S+) staat in de zin: /, (m, nm) => `${hoofdletter(nm)}: `);
+  });
+  st.push({ titel: "Formules", kort: "Namen vervangen door formules.", toon: 2, coef: een,
+    tekst: `Vervang elke naam door de formule. ${notities.join(" ")} Onder elke formule zie je één deeltje.` });
+  const t0 = telAtomen(termen, een);
+  const mis = Object.entries(t0).filter(([, [a, b]]) => a !== b).map(([s, [a, b]]) => `${s}: links ${a}, rechts ${b}`);
+  const ok = Object.entries(t0).filter(([, [a, b]]) => a === b).map(([s]) => s);
+  st.push({ titel: "Atomen tellen", kort: "Links en rechts tellen: klopt nog niet.", toon: 3, coef: een,
+    tekst: `Tel de atomen. ${mis.join("; ")}.${ok.length ? ` ${lijst(ok)} ${meervoud(ok.length, "klopt", "kloppen")} al.` : ""} Bij een reactie verdwijnen er geen atomen en komen er geen bij: ze worden anders gegroepeerd. Dat is de wet van behoud van massa.` });
+  st.push({ titel: "Coëfficiënten", kort: "Formules blijven, aantallen veranderen.", toon: 3, coef: een,
+    tekst: "De formules mag je niet veranderen: dan krijg je een andere stof. Je mag wel het aantal deeltjes veranderen. Dat getal zet je vóór de formule: de coëfficiënt." });
+  let coef = een;
+  V.stappen.forEach(([term, naar, el, tekst]) => {
+    coef = coef.map((c, i) => i === term ? naar : c);
+    st.push({ titel: `${naar} vóór ${toon(termen[term][0])}`, kort: `${naar} ${deeltjeWoord(termen[term][0], naar)} ${toon(termen[term][0])}.`, toon: 3, coef, nadruk: term, el, tekst });
+  });
+  const tEind = telAtomen(termen, coef);
+  const som = Object.entries(tEind).map(([s, [a]]) => `${a} ${s}`);
+  st.push({ titel: "Klopt!", kort: "Kloppende reactievergelijking.", toon: 4, coef,
+    tekst: `De reactievergelijking klopt: links en rechts ${lijst(som)}. Er verdwijnen geen atomen en er komen er geen bij, dus de massa vóór en na de reactie is gelijk. Coëfficiënt 1 schrijf je niet.` });
+  return st;
+}
+
+function vKies(id) {
+  const V = VOORBEELDEN.find(v => v.id === id) || VOORBEELDEN[0];
+  vs.v = V; vs.R = REACTIE[V.id]; vs.termen = termenVan(vs.R); vs.stappen = maakStappen(V);
+  vs.i = 0; vs.t = 0; vs.speelt = false; vs.coefGetoond = null;
+  vRender();
+}
+function vRender() {
+  const S = vs.stappen[vs.i], termen = vs.termen;
+  vEl("v-zin").innerHTML = `${vs.v.zin || vs.R.zin}<span class="vraag">Geef het reactieschema en de reactievergelijking, inclusief toestandsaanduidingen, van deze reactie.</span>`;
+  vEl("v-schema-regel").style.visibility = S.toon >= 1 ? "visible" : "hidden";
+  vEl("v-schema").innerHTML = schemaTekst(termen);
+  vEl("v-vgl-regel").style.visibility = S.toon >= 2 ? "visible" : "hidden";
+  vEl("v-vgl").innerHTML = vglTekst(termen, S.toon >= 3 ? S.coef : null, S.nadruk ?? -1) + (S.toon >= 4 ? '<span class="klopt">✓ klopt</span>' : "");
+  const d = vEl("v-deeltjes");
+  if (S.toon >= 2) {
+    // nieuwe deeltjes alleen animeren als je één stap vooruit gaat
+    vglBlokken(d, termen, S.coef, { vorig: vs.coefGetoond, nadruk: S.nadruk ?? -1, metCoef: S.toon >= 3 });
+    vs.coefGetoond = S.coef;
+  } else { d.innerHTML = '<span class="vgl-leeg">Hier verschijnen straks de formules met de deeltjes.</span>'; vs.coefGetoond = null; }
+  vEl("v-onder").style.visibility = S.toon >= 3 ? "visible" : "hidden";
+  vEl("v-telling").innerHTML = tellingHTML(termen, S.coef, { nadrukEl: S.el });
+  vEl("v-weeg").innerHTML = weegHTML(termen, S.coef);
+  vEl("v-leg-zout").hidden = !(S.toon >= 2 && termen.some(([f]) => soort(f) === "zout"));
+  // stappenlijst: uitleg wordt aangevuld; eerdere stappen blijven kort zichtbaar
+  // uitleg van deze stap onder de deeltjes; het stappenplan vult zich aan, zodat je ziet wat al gedaan is
+  vEl("v-uitleg").innerHTML = `<b>${S.titel}${/[!.]$/.test(S.titel) ? "" : "."}</b> ${S.tekst}`;
+  vEl("v-stappen").innerHTML = vs.stappen.map((s, k) => k < vs.i ? `<li class="af"><b>${s.titel}</b> · ${s.kort}</li>`
+    : k === vs.i ? `<li class="nu"><b>${s.titel}</b></li>` : k === vs.i + 1 ? `<li class="later"><b>${s.titel}</b></li>` : "").join("");
+  vKnoppen();
+}
+function vKnoppen() {
+  vEl("v-terug").disabled = vs.i === 0;
+  vEl("v-verder").disabled = vs.i >= vs.stappen.length - 1;
+  vEl("v-start").textContent = vs.speelt ? "⏸ Pauzeer" : vs.i >= vs.stappen.length - 1 ? "▶ Start" : vs.i === 0 ? "▶ Start" : "▶ Verder";
+}
+// leestijd: ± 6 seconden per 40 woorden, minimaal 5 seconden
+const leestijd = s => Math.max(5, s.tekst.split(/\s+/).length * .16);
+function vGa(i, vooruit) {
+  if (!vooruit) vs.coefGetoond = null;   // terug: geen erbij-animatie
+  vs.i = Math.max(0, Math.min(vs.stappen.length - 1, i)); vs.t = 0;
+  if (vs.i >= vs.stappen.length - 1) vs.speelt = false;
+  vRender();
+}
+function vPauze() { vs.speelt = false; if (vs.v) vKnoppen(); }
+function vStap(nu) {
+  if (!vs.speelt) return;
+  const dt = Math.max(0, Math.min(.05, (nu - vs.laatst) / 1000));
+  vs.laatst = nu; vs.t += dt;
+  if (vs.t >= leestijd(vs.stappen[vs.i])) vGa(vs.i + 1, true);
+  if (vs.speelt) requestAnimationFrame(vStap);
+}
+vEl("v-start").addEventListener("click", () => {
+  if (vs.speelt) return vPauze();
+  if (vs.i >= vs.stappen.length - 1) vGa(0, false);
+  if (vs.i === 0) vGa(1, true);   // Start: meteen de eerste stap, daarna met leestijd
+  vs.speelt = vs.i < vs.stappen.length - 1; vs.laatst = performance.now(); vKnoppen();
+  requestAnimationFrame(vStap);
+});
+vEl("v-verder").addEventListener("click", () => vGa(vs.i + 1, true));
+vEl("v-terug").addEventListener("click", () => vGa(vs.i - 1, false));
+vEl("v-opnieuw").addEventListener("click", () => { vs.speelt = false; vs.coefGetoond = null; vGa(0, false); });
+const vKeuze = vEl("v-keuze");
+vKeuze.innerHTML = VOORBEELDEN.map(v => `<option value="${v.id}">${v.titel}</option>`).join("");
+vKeuze.addEventListener("change", () => vKies(vKeuze.value));
+
+/* ===================== Spel =====================
+   Per reactie drie stappen: 1 reactieschema, 2 formules, 3 kloppend maken.
+   Per stap twee keer controleren. Alles in één keer goed = 2 punten; goed na een tweede poging = 1 punt;
+   een stap twee keer fout = 0 punten (de leerling ziet het goede antwoord en maakt de reactie af). */
+const sEl = id => document.getElementById(id);
+const sp = { ronde: [], i: 0, punten: [], gehad: new Set() };
+let q = null;   // huidige vraag
+const STAPNAMEN = ["Reactieschema", "Formules", "Kloppend maken"];
+const MAXCOEF = 12;
+
+function spelScherm(welk) {
+  sEl("s-startscherm").hidden = welk !== "start";
+  sEl("s-speelscherm").hidden = welk !== "speel";
+  sEl("s-resultaat").hidden = welk !== "resultaat";
+}
+function spelNieuw() {
+  // per ronde elke soort reactie ongeveer even vaak; liefst reacties die je nog niet had
+  const kies = cat => {
+    const alle = REACTIES.filter(r => r.cat === cat && !gekozen.includes(r.id));
+    const nieuw = alle.filter(r => !sp.gehad.has(r.id));
+    return schud(nieuw.length ? nieuw : alle)[0].id;
+  };
+  const gekozen = [];
+  const cats = schud(["vorming", "verbranding", "ontleding", "overig"]);
+  [...cats, schud(["vorming", "verbranding", "overig"])[0]].forEach(c => gekozen.push(kies(c)));
+  if (REACTIES.every(r => sp.gehad.has(r.id) || gekozen.includes(r.id))) sp.gehad.clear();
+  sp.ronde = schud(gekozen); sp.i = 0; sp.punten = [];
+  spelScherm("speel");
+  spelVraag();
+}
+function spelVraag() {
+  const R = REACTIE[sp.ronde[sp.i]];
+  sp.gehad.add(R.id);
+  const kaarten = schud([...R.l.map(([f]) => ({ id: "s:" + f, f })), ...R.r.map(([f]) => ({ id: "s:" + f, f })), ...R.nep.map(n => ({ id: "n:" + n, nep: n }))]);
+  q = { R, stap: 1, poging: 0, fout: false, nul: false, klaar: false, kaarten,
+        vakken: { l: R.l.map(() => ({ kaart: null, t: null })), r: R.r.map(() => ({ kaart: null, t: null })) },
+        gekozen: null, termen: null, keuze: [], opties: [], coef: [], markeer: {} };
+  sEl("s-zin").innerHTML = R.zin;
+  stapTonen();
+}
+
+function stapTonen() {
+  sEl("s-stapkop").innerHTML = STAPNAMEN.map((n, k) => `<span class="${k + 1 === q.stap ? "nu" : k + 1 < q.stap ? "af" : ""}">${k + 1}. ${n}</span>`).join("");
+  sEl("s-schema-regel").hidden = q.stap < 2;
+  sEl("s-vgl-regel").hidden = q.stap < 3;
+  if (q.stap >= 2) sEl("s-schema").innerHTML = schemaTekst(q.termen);
+  const uitleg = {
+    1: ["Beginstoffen links, reactieproducten rechts. Niet alle kaartjes zijn stoffen!",
+        "Sleep een kaartje naar een vak, of tik op een kaartje en dan op een vak. Tik op een vak om het terug te leggen.",
+        "Kies de toestand: (s) vast, (l) vloeibaar, (g) gas, (aq) opgelost in water."],
+    2: ["Kies bij elke stof de goede formule.",
+        "Metaal: alleen het symbool. Zout: ladingen samen 0. Moleculaire stof: mono = 1, di = 2, tri = 3."],
+    3: ["Verander met ▲ en ▼ het aantal deeltjes (de coëfficiënt); de formules blijven hetzelfde.",
+        "Links en rechts evenveel atomen van elke soort, met de kleinste gehele getallen."]
+  }[q.stap];
+  sEl("s-uitleg").innerHTML = uitleg.map(u => `<li>${u}</li>`).join("");
+  zetFeedback("", { 1: "Bouw het reactieschema en klik dan op <b>Controleer</b>.", 2: "Kies de formules en klik dan op <b>Controleer</b>.", 3: "Maak de vergelijking kloppend en klik dan op <b>Controleer</b>." }[q.stap]);
+  tekenWerk(); spelKnoppen(); spelScore();
+}
+function tekenWerk() {
+  if (q.stap === 1) tekenSchemaBouw();
+  else if (q.stap === 2) tekenFormules();
+  else tekenKloppend();
+}
+
+/* ---------- stap 1: reactieschema ---------- */
+const kaartNaam = k => k.f ? naamVan(k.f) : NEP[k.nep].naam;
+function tekenSchemaBouw() {
+  const inVak = new Set([...q.vakken.l, ...q.vakken.r].map(v => v.kaart && v.kaart.id));
+  const vakHTML = (kant, i) => {
+    const v = q.vakken[kant][i], m = q.markeer[kant + i] || "";
+    const tb = ["s", "l", "g", "aq"].map(t => `<button type="button" data-toest="${kant}${i}" data-t="${t}" aria-pressed="${v.t === t}" class="${m === "fout" && q.markeerT && q.markeerT[kant + i] && (!v.t || v.t === t) ? "fout" : ""}" ${q.klaar ? "disabled" : ""}>(${t})</button>`).join("");
+    return `<div class="vak ${m}" data-vak="${kant}${i}">${v.kaart ? `<div class="kaartje" data-kaart="${v.kaart.id}">${kaartNaam(v.kaart)}</div>` : `<span class="leeg">${kant === "l" ? "beginstof" : "reactieproduct"}</span>`}
+      <div class="toestanden" aria-label="Toestand">${tb}</div></div>`;
+  };
+  const kant = k => `<div class="kant">${q.vakken[k].map((_, i) => vakHTML(k, i)).join('<span class="op">+</span>')}</div>`;
+  sEl("s-werk").innerHTML = `<div class="bouw" id="s-bouw">${kant("l")}<span class="op">→</span>${kant("r")}</div>
+    <div class="pool-kop">Kaartjes</div>
+    <div class="pool" id="s-pool">${q.kaarten.filter(k => !inVak.has(k.id)).map(k => `<div class="kaartje${q.gekozen === k.id ? " gekozen" : ""}" data-kaart="${k.id}" role="button" tabindex="0">${kaartNaam(k)}</div>`).join("") || '<span class="leeg" style="color:#8a9ab0;font-size:.85rem">Alle kaartjes liggen in een vak.</span>'}</div>`;
+}
+function plaats(kaartId, vakKey) {
+  if (q.klaar) return;
+  const k = q.kaarten.find(x => x.id === kaartId);
+  // eerst uit een eventueel ander vak halen
+  ["l", "r"].forEach(kant => q.vakken[kant].forEach(v => { if (v.kaart && v.kaart.id === kaartId) v.kaart = null; }));
+  if (vakKey) { const v = q.vakken[vakKey[0]][+vakKey.slice(1)]; v.kaart = k; }
+  q.gekozen = null; q.markeer = {};
+  tekenSchemaBouw();
+}
+// slepen en tikken met pointer-events (werkt met muis en touch)
+let sleep = null;
+sEl("s-werk").addEventListener("pointerdown", e => {
+  if (!q || q.stap !== 1 || q.klaar) return;
+  const k = e.target.closest(".kaartje");
+  if (!k) return;
+  e.preventDefault();
+  sleep = { id: k.dataset.kaart, el: k, x: e.clientX, y: e.clientY, bezig: false, zweef: null, pid: e.pointerId };
+  try { k.setPointerCapture(e.pointerId); } catch (_) {}
+});
+window.addEventListener("pointermove", e => {
+  if (!sleep || e.pointerId !== sleep.pid) return;
+  if (!sleep.bezig && Math.hypot(e.clientX - sleep.x, e.clientY - sleep.y) > 6) {
+    sleep.bezig = true;
+    const z = sleep.el.cloneNode(true); z.classList.add("zweef"); z.classList.remove("gekozen");
+    z.style.width = sleep.el.offsetWidth + "px";
+    document.body.appendChild(z); sleep.zweef = z; sleep.el.classList.add("weg");
+  }
+  if (sleep.bezig) {
+    sleep.zweef.style.left = e.clientX + "px"; sleep.zweef.style.top = e.clientY + "px";
+    document.querySelectorAll(".vak.over").forEach(v => v.classList.remove("over"));
+    const onder = document.elementFromPoint(e.clientX, e.clientY);
+    onder && onder.closest(".vak") && onder.closest(".vak").classList.add("over");
+  }
+});
+function sleepKlaar(e) {
+  if (!sleep || e.pointerId !== sleep.pid) return;
+  const s = sleep; sleep = null;
+  document.querySelectorAll(".vak.over").forEach(v => v.classList.remove("over"));
+  if (s.bezig) {
+    s.zweef.remove();
+    const onder = e.type === "pointerup" ? document.elementFromPoint(e.clientX, e.clientY) : null;
+    const vak = onder && onder.closest(".vak"), pool = onder && onder.closest(".pool");
+    if (vak) plaats(s.id, vak.dataset.vak);
+    else if (pool) plaats(s.id, null);
+    else tekenSchemaBouw();
+    return;
+  }
+  // tikken: kaartje in de bak kiezen; kaartje in een vak terugleggen (of omwisselen met het gekozen kaartje)
+  const inVak = s.el.closest(".vak");
+  if (inVak) { if (q.gekozen) plaats(q.gekozen, inVak.dataset.vak); else plaats(s.id, null); }
+  else { q.gekozen = q.gekozen === s.id ? null : s.id; tekenSchemaBouw(); }
+}
+window.addEventListener("pointerup", sleepKlaar);
+window.addEventListener("pointercancel", sleepKlaar);
+sEl("s-werk").addEventListener("pointerup", e => {
+  // tik op een leeg vak met een gekozen kaartje
+  if (!q || q.stap !== 1 || q.klaar || !q.gekozen || e.target.closest(".kaartje") || e.target.closest("button")) return;
+  const vak = e.target.closest(".vak");
+  if (vak) plaats(q.gekozen, vak.dataset.vak);
+});
+sEl("s-werk").addEventListener("keydown", e => {
+  // toetsenbord: Enter op een kaartje in de bak zet het in het eerste lege vak
+  if (e.key !== "Enter" || !q || q.stap !== 1 || q.klaar) return;
+  const k = e.target.closest(".pool .kaartje");
+  if (!k) return;
+  const leeg = ["l", "r"].flatMap(kant => q.vakken[kant].map((v, i) => [kant + i, v])).find(([, v]) => !v.kaart);
+  if (leeg) plaats(k.dataset.kaart, leeg[0]);
+});
+sEl("s-werk").addEventListener("click", e => {
+  const b = e.target.closest("[data-toest]");
+  if (b && q.stap === 1 && !q.klaar) {
+    const key = b.dataset.toest, v = q.vakken[key[0]][+key.slice(1)];
+    v.t = b.dataset.t; q.markeer = {}; tekenSchemaBouw(); return;
+  }
+  const keuze = e.target.closest("[data-fk]");
+  if (keuze && q.stap === 2 && !q.klaar) { q.keuze[+keuze.dataset.fk] = keuze.dataset.f; q.markeer = {}; tekenFormules(); return; }
+  const plus = e.target.closest("[data-plus]"), min = e.target.closest("[data-min]");
+  if ((plus || min) && q.stap === 3 && !q.klaar) {
+    const i = +(plus || min).dataset[plus ? "plus" : "min"], vorig = [...q.coef];
+    q.coef[i] = Math.max(1, Math.min(MAXCOEF, q.coef[i] + (plus ? 1 : -1)));
+    tekenKloppend(vorig);
+  }
+});
+
+function controleerSchema() {
+  const R = q.R, fouten = [], hints = [];
+  q.markeer = {}; q.markeerT = {};
+  const links = R.l.map(([f]) => f), rechts = R.r.map(([f]) => f), toest = Object.fromEntries([...R.l, ...R.r]);
+  const leeg = ["l", "r"].some(k => q.vakken[k].some(v => !v.kaart));
+  ["l", "r"].forEach(kant => q.vakken[kant].forEach((v, i) => {
+    const key = kant + i;
+    if (!v.kaart) return;
+    if (v.kaart.nep) { q.markeer[key] = "fout"; fouten.push(`<b>${NEP[v.kaart.nep].naam}</b>: ${NEP[v.kaart.nep].waarom}`); return; }
+    const f = v.kaart.f, N = hoofdletter(naamVan(f));
+    if (kant === "l" && !links.includes(f)) { q.markeer[key] = "fout"; fouten.push(`${N} ontstaat bij de reactie: het is een reactieproduct. Reactieproducten staan rechts van de pijl.`); }
+    else if (kant === "r" && !rechts.includes(f)) { q.markeer[key] = "fout"; fouten.push(`${N} is er al vóór de reactie: het is een beginstof. Beginstoffen staan links van de pijl.`); }
+    if (!v.t) { q.markeer[key] = "fout"; q.markeerT[key] = true; fouten.push(`Kies bij ${naamVan(f)} nog de toestand.`); }
+    else if (v.t !== toest[f]) {
+      q.markeer[key] = "fout"; q.markeerT[key] = true;
+      fouten.push(`De toestand van ${naamVan(f)} klopt niet: ${naamVan(f)} is hier niet ${TOEST[v.t]} (${v.t}).`);
+      hints.push(R.zin.match(/vast|vloeibaar|gesmolten|gas|damp|stoom|opgelost/i) ? "Tip: lees de zin nog eens; er staat vaak in of een stof vast, vloeibaar, gesmolten, een gas of opgelost is. Staat het er niet, denk dan aan kamertemperatuur." : "Tip: denk aan kamertemperatuur: is de stof dan vast, vloeibaar of een gas?");
+    }
+  }));
+  if (leeg) fouten.unshift(`Er ${q.vakken.l.concat(q.vakken.r).filter(v => !v.kaart).length === 1 ? "is nog een vak" : "zijn nog vakken"} leeg. Er horen ${R.l.length} ${meervoud(R.l.length, "beginstof", "beginstoffen")} en ${R.r.length} ${meervoud(R.r.length, "reactieproduct", "reactieproducten")} in.`);
+  // markeer goede vakken
+  ["l", "r"].forEach(k => q.vakken[k].forEach((v, i) => { if (v.kaart && !q.markeer[k + i]) q.markeer[k + i] = "goed"; }));
+  const goedTekst = () => {
+    const groep = {};
+    [...R.l, ...R.r].forEach(([f, t]) => (groep[t] = groep[t] || []).push(naamVan(f)));
+    return `<p>${hoofdletter(meervoud(R.l.length, "beginstof", "beginstoffen"))} links: ${lijst(R.l.map(([f]) => naamVan(f)))}. ${hoofdletter(meervoud(R.r.length, "reactieproduct", "reactieproducten"))} rechts: ${lijst(R.r.map(([f]) => naamVan(f)))}.</p>` +
+      `<p>Toestanden: ${Object.entries(groep).map(([t, n]) => `${lijst(n)} ${meervoud(n.length, "is", "zijn")} ${t === "aq" ? "opgelost in water" : t === "g" ? (n.length === 1 ? "een gas" : "gassen") : TOEST[t]} (${t})`).join("; ")}.</p>` +
+      (R.nep.length ? `<p>${R.nep.map(n => `<b>${NEP[n].naam}</b>: ${NEP[n].waarom}`).join(" ")}</p>` : "");
+  };
+  return { goed: !fouten.length, fouten, hints: [...new Set(hints)], goedTekst,
+    toon: () => {
+      // goede antwoord invullen
+      q.vakken.l = R.l.map(([f, t]) => ({ kaart: q.kaarten.find(k => k.f === f), t }));
+      q.vakken.r = R.r.map(([f, t]) => ({ kaart: q.kaarten.find(k => k.f === f), t }));
+      q.markeer = {}; ["l", "r"].forEach(k => q.vakken[k].forEach((_, i) => q.markeer[k + i] = "goed"));
+    } };
+}
+
+/* ---------- stap 2: formules ---------- */
+function afleiders(f) {
+  const s = soort(f), N = naamVan(f), uit = [];
+  const verwar = sym => (VERWAR[sym] || []).map(x => ({ x, waarom: ANDER_EL[x] ? `${x} is het symbool van ${ANDER_EL[x]}, niet van ${EL[sym].naam}.` : `Er bestaat geen element met het symbool ${x}.`, hint: `Zoek ${EL[sym].naam} op in het periodiek systeem.` }));
+  if (s === "metaal" || s === "atoom") {
+    if (s === "metaal") uit.push({ f: f + "2", waarom: `${toon(f + "2")} zou een molecuul van twee ${N}atomen zijn. ${hoofdletter(N)} is een metaal en bestaat niet uit moleculen.`, hint: "Hoe schrijf je een metaal in een reactievergelijking?" });
+    verwar(f).forEach(v => uit.push({ f: v.x, waarom: v.waarom, hint: v.hint }));
+  } else if (s === "twee") {
+    const [[sym]] = parse(f);
+    uit.push({ f: sym, waarom: `${sym} is één los ${N}atoom. ${hoofdletter(N)} bestaat niet uit losse atomen.`, hint: "Welke elementen bestaan uit moleculen van twee atomen?" });
+    if (sym === "O") uit.push({ f: "O3", waarom: "O₃ is ozon, een andere stof dan zuurstof.", hint: "Welke elementen bestaan uit moleculen van twee atomen?" });
+    verwar(sym).forEach(v => uit.push({ f: v.x + "2", waarom: v.waarom, hint: v.hint }));
+  } else if (s === "zout") {
+    const [[m, a], [x, b]] = parse(f), [qm, qx] = STOFFEN[f].ionen;
+    const maak = (p, r) => m + (p > 1 ? p : "") + x + (r > 1 ? r : "");
+    const opties = [[1, 1], [b, a], [a, b + 1], [a + 1, b], [1, 2], [2, 1], [1, 3], [3, 1]];
+    opties.forEach(([p, r]) => {
+      const g = maak(p, r);
+      if (g === f || uit.some(u => u.f === g)) return;
+      uit.push({ f: g, waarom: `In ${toon(g)} zitten ${p} ${m}${SUP[qm]} en ${r} ${x}${SUP[qx]}: samen ${p * qm}+ en ${r * -qx}−. De ladingen heffen elkaar niet op.`, hint: `Welke ionen zitten in ${N}, en welke lading hebben ze? De ladingen moeten samen 0 zijn.` });
+    });
+  } else {
+    Object.entries(STOFFEN[f].fout).forEach(([g, w]) => uit.push({ f: g, waarom: w, hint: /in de zin/.test(STOFFEN[f].uitleg) ? "Kijk goed naar de formule in de zin." : "Let op de voorvoegsels: mono = 1, di = 2, tri = 3." }));
+  }
+  return uit.slice(0, 3);
+}
+function formuleUitleg(f) {
+  const s = soort(f), N = hoofdletter(naamVan(f));
+  if (s === "metaal") return `${N} is een metaal: je schrijft alleen het symbool ${toon(f)}.`;
+  if (s === "atoom") return `${N} schrijf je met alleen het symbool ${toon(f)}.`;
+  if (s === "twee") return `${N} bestaat uit moleculen van twee atomen: ${toon(f)}.`;
+  if (s === "zout") {
+    const [[m, a], [x, b]] = parse(f), [qm, qx] = STOFFEN[f].ionen;
+    return `${N} is een zout van ${m}${SUP[qm]} en ${x}${SUP[qx]}: ${a} × ${qm}+ en ${b} × ${-qx}− heffen elkaar op, dus ${toon(f)}.`;
+  }
+  return STOFFEN[f].uitleg;
+}
+function startFormules() {
+  // volgorde zoals de leerling het schema heeft gemaakt
+  q.termen = [...q.vakken.l.map(v => [v.kaart.f, v.t, "l"]), ...q.vakken.r.map(v => [v.kaart.f, v.t, "r"])];
+  q.opties = q.termen.map(([f]) => schud([{ f }, ...afleiders(f)]));
+  q.keuze = q.termen.map(() => null);
+}
+function tekenFormules() {
+  const blok = ([f], i) => `<div class="fkeuze ${q.markeer["f" + i] || ""}"><div class="naam">${naamVan(f)}</div>
+    <div class="fknoppen">${q.opties[i].map(o => `<button type="button" data-fk="${i}" data-f="${o.f}" aria-pressed="${q.keuze[i] === o.f}" ${q.klaar ? "disabled" : ""}>${toon(o.f)}</button>`).join("")}</div></div>`;
+  const kant = k => q.termen.map((t, i) => [t, i]).filter(([t]) => t[2] === k).map(([t, i]) => blok(t, i)).join('<span class="op">+</span>');
+  sEl("s-werk").innerHTML = `<div class="formules">${kant("l")}<span class="op">→</span>${kant("r")}</div>`;
+}
+function controleerFormules() {
+  const fouten = [], hints = [];
+  q.markeer = {};
+  q.termen.forEach(([f], i) => {
+    const k = q.keuze[i];
+    if (!k) { q.markeer["f" + i] = "fout"; fouten.push(`Kies nog een formule voor ${naamVan(f)}.`); return; }
+    if (k === f) { q.markeer["f" + i] = "goed"; return; }
+    q.markeer["f" + i] = "fout";
+    const a = q.opties[i].find(o => o.f === k);
+    fouten.push(`<b>${toon(k)}</b> past niet bij ${naamVan(f)}: ${a.waarom}`);
+    hints.push(a.hint);
+  });
+  const uitleg = () => `<p>${[...new Set(q.termen.map(([f]) => f))].map(formuleUitleg).join(" ")}</p>`;
+  return { goed: !fouten.length, fouten, hints: [...new Set(hints)].map(h => "Tip: " + h), goedTekst: uitleg,
+    toon: () => { q.keuze = q.termen.map(([f]) => f); q.termen.forEach((_, i) => q.markeer["f" + i] = "goed"); } };
+}
+
+/* ---------- stap 3: kloppend maken ---------- */
+function tekenKloppend(vorig) {
+  const w = sEl("s-werk");
+  w.innerHTML = `<div class="vgl" id="s-deeltjes"></div>
+    <div class="onder"><div><table class="telling" id="s-telling"></table>
+    <p class="legenda-zout" ${q.termen.some(([f]) => soort(f) === "zout") ? "" : "hidden"}><i></i>Formule-eenheid van een zout: een zout bestaat uit ionen in een rooster, niet uit moleculen.</p></div>
+    <div class="weeg" id="s-weeg"${q.klaar ? "" : " hidden"}></div></div>`;
+  vglBlokken(sEl("s-deeltjes"), q.termen, q.coef, { vorig, stepper: !q.klaar });
+  sEl("s-telling").innerHTML = tellingHTML(q.termen, q.coef, { vinkjes: q.klaar });
+  if (q.klaar) sEl("s-weeg").innerHTML = weegHTML(q.termen, q.coef);
+  sEl("s-vgl").innerHTML = vglTekst(q.termen, q.coef);
+}
+function juisteCoef() {
+  // de coëfficiënten uit de gegevens, in de volgorde van de leerling
+  const R = q.R, alle = termenVan(R);
+  return q.termen.map(([f, , kant]) => R.k[alle.findIndex(([g, , k]) => g === f && k === kant)]);
+}
+function controleerCoef() {
+  const t = telAtomen(q.termen, q.coef), fouten = [], hints = [];
+  const mis = Object.entries(t).filter(([, [a, b]]) => a !== b);
+  if (mis.length) {
+    fouten.push(`Links en rechts staan niet evenveel atomen: ${mis.map(([s, [a, b]]) => `${s} links ${a}, rechts ${b}`).join("; ")}.`);
+    hints.push("Bij een reactie verdwijnen er geen atomen en komen er geen bij (wet van behoud van massa).");
+    // hint: een atoomsoort die links en rechts in maar één stof zit
+    const inTermen = sym => kant => q.termen.filter(([f, , k]) => k === kant && parse(f).some(([s]) => s === sym));
+    const enkel = mis.find(([s]) => inTermen(s)("l").length === 1 && inTermen(s)("r").length === 1);
+    if (enkel) {
+      const sym = enkel[0], fl = inTermen(sym)("l")[0][0], fr = inTermen(sym)("r")[0][0];
+      const nl = parse(fl).find(([s]) => s === sym)[1], nr = parse(fr).find(([s]) => s === sym)[1];
+      hints.push(nl === nr ? `Tip: kijk naar ${sym}. Er zit evenveel ${sym} in één ${toon(fl)} als in één ${toon(fr)}: dan horen hun coëfficiënten gelijk te zijn.`
+        : `Tip: kijk naar ${sym}. In één ${toon(fl)} zitten ${nl} ${sym}-${meervoud(nl, "atoom", "atomen")}, in één ${toon(fr)} zitten er ${nr}. Zoek het kleinste getal dat deelbaar is door ${nl} en door ${nr}.`);
+    } else hints.push("Tip: begin bij een atoomsoort die links en rechts in maar één stof zit. Een atoomsoort die in twee stoffen zit, doe je als laatste.");
+  } else {
+    const g = q.coef.reduce(ggd);
+    if (g > 1) { fouten.push(`Links en rechts staan evenveel atomen, maar het kan kleiner: alle coëfficiënten zijn deelbaar door ${g}.`); hints.push("Tip: in een reactievergelijking gebruik je de kleinste gehele getallen."); }
+  }
+  const goedTekst = () => {
+    const tt = telAtomen(q.termen, q.coef);
+    return `<p>Links en rechts ${lijst(Object.entries(tt).map(([s, [a]]) => `${a} ${s}`))}. Er verdwijnen geen atomen en er komen er geen bij: de massa vóór en na de reactie is gelijk.</p><p><b>${vglPlat(q.termen, q.coef)}</b></p>`;
+  };
+  return { goed: !fouten.length, fouten, hints, goedTekst, toon: () => { q.coef = juisteCoef(); } };
+}
+
+/* ---------- controleren en verder ---------- */
+function spelControleer() {
+  if (q.klaar) return spelVerder();
+  q.poging++;
+  const c = q.stap === 1 ? controleerSchema() : q.stap === 2 ? controleerFormules() : controleerCoef();
+  const laatste = q.stap === 3;
+  if (c.goed) {
+    q.klaar = true;
+    zetFeedback("goed", `<p><b>${q.poging === 1 ? "Goed zo!" : "Goed!"}</b>${laatste ? " " + puntenTekst() : ""}</p>` + c.goedTekst());
+  } else if (q.poging === 1) {
+    q.fout = true;
+    // de belangrijkste punten, zodat de feedback op het scherm past
+    zetFeedback("fout", `<p><b>Nog niet goed.</b> Pas het aan en klik nog een keer op Controleer.</p>` + c.fouten.slice(0, 3).map(f => `<p>${f}</p>`).join("") +
+      (c.fouten.length > 3 ? `<p>En nog ${c.fouten.length - 3} ${meervoud(c.fouten.length - 3, "ding", "dingen")} (rood omrand).</p>` : "") + c.hints.slice(0, 2).map(h => `<p><i>${h}</i></p>`).join(""));
+  } else {
+    q.klaar = true; q.nul = true;
+    const eerste = c.fouten[0];
+    c.toon();
+    zetFeedback("fout", `<p><b>Helaas, ook niet goed.</b> ${eerste}</p><p>Hier zie je het goede antwoord:</p>` + c.goedTekst() + (laatste ? `<p><b>${puntenTekst()}</b></p>` : "<p>Deze reactie levert 0 punten op. Maak hem wel af: zo oefen je de volgende stap.</p>"));
+  }
+  if (q.klaar && laatste) sp.punten.push(puntenVraag());
+  tekenWerk(); spelKnoppen(); spelScore();
+}
+const puntenVraag = () => q.nul ? 0 : q.fout ? 1 : 2;
+const puntenTekst = () => { const p = puntenVraag(); return p === 2 ? "Alle stappen in één keer goed: +2 punten." : p === 1 ? "Een stap was pas bij de tweede poging goed: +1 punt." : "Deze reactie: 0 punten."; };
+function spelVerder() {
+  if (q.stap === 1) { startFormules(); q.stap = 2; }
+  else if (q.stap === 2) {
+    q.termen = q.termen.map(([f, t, k], i) => [q.keuze[i], t, k]);
+    q.coef = q.termen.map(() => 1); q.stap = 3;
+  } else return spelVolgende();
+  q.poging = 0; q.klaar = false; q.markeer = {};
+  stapTonen();
+}
+function spelVolgende() {
+  if (sp.i < sp.ronde.length - 1) { sp.i++; spelVraag(); return; }
+  const tot = sp.punten.reduce((s, p) => s + p, 0), max = sp.ronde.length * 2;
+  const sterren = tot >= 9 ? 3 : tot >= 6 ? 2 : tot >= 3 ? 1 : 0;
+  const woord = tot === max ? "Perfect!" : tot >= 7 ? "Heel goed!" : tot >= 5 ? "Goed bezig!" : "Blijf oefenen!";
+  const res = sEl("s-resultaat");
+  res.innerHTML = `<h2>Stel de reactievergelijking op</h2>
+    <div class="sterren" aria-label="${sterren} van 3 sterren">${"★".repeat(sterren)}${"☆".repeat(3 - sterren)}</div>
+    <div class="totaal">${tot} / ${max}</div><div>${woord}</div>
+    <ol>${sp.ronde.map((id, k) => { const R = REACTIE[id], p = sp.punten[k]; return `<li><span class="f">${vglPlat(termenVan(R), R.k)}</span>
+      <span class="pnt ${p === 2 ? "vol" : p === 1 ? "half" : "nul"}">${p === 2 ? "✓ 2 punten" : p === 1 ? "✓ 1 punt" : "✗ 0 punten"}</span></li>`; }).join("")}</ol>
+    <div class="rij"><button class="groot-knop" id="s-nogmaals">Opnieuw spelen</button></div>`;
+  sEl("s-nogmaals").addEventListener("click", spelNieuw);
+  spelScherm("resultaat");
+}
+function zetFeedback(soortF, html) {
+  const f = sEl("s-feedback");
+  f.className = "feedback" + (soortF ? " " + soortF : "");
+  f.innerHTML = html.startsWith("<p>") ? html : `<p>${html}</p>`;
+}
+function spelKnoppen() {
+  sEl("s-controleer").textContent = !q.klaar ? "Controleer" : q.stap < 3 ? "Volgende stap →" : sp.i < sp.ronde.length - 1 ? "Volgende reactie →" : "Bekijk je score";
+}
+function spelScore() {
+  sEl("s-vraag").textContent = `Vraag ${sp.i + 1} van ${sp.ronde.length}`;
+  sEl("s-punten").textContent = sp.punten.reduce((s, p) => s + p, 0);
+  sEl("s-voortgang").innerHTML = sp.ronde.map((_, k) => `<i class="${k < sp.i ? "af" : k === sp.i ? "nu" : ""}"></i>`).join("");
+  const nu = q.nul ? "0 punten voor deze reactie" : q.fout ? "goed = 1 punt" : "goed = 2 punten";
+  sEl("s-poging").textContent = q.klaar && q.stap === 3 ? (sp.punten.at(-1) ? `+${sp.punten.at(-1)} ${meervoud(sp.punten.at(-1), "punt", "punten")}` : "0 punten")
+    : q.nul ? `Stap ${q.stap} van 3 · ${nu}` : `Stap ${q.stap} van 3 · Poging ${Math.min(2, q.poging + (q.klaar ? 0 : 1))} van 2 · ${nu}`;
+}
+sEl("s-controleer").addEventListener("click", spelControleer);
+sEl("s-begin").addEventListener("click", spelNieuw);
+sEl("s-stop").addEventListener("click", () => spelScherm("start"));
+
+/* ===================== controle van de gegevens (alleen in de console) ===================== */
+REACTIES.forEach(R => {
+  const termen = termenVan(R);
+  termen.forEach(([f]) => { if (!STOFFEN[f]) console.error("Onbekende stof", f, R.id); });
+  if (R.k.length !== termen.length || !klopt(telAtomen(termen, R.k)) || R.k.reduce(ggd) !== 1) console.error("Reactie klopt niet", R.id);
+  R.nep.forEach(n => { if (!NEP[n]) console.error("Onbekende afleider", n); });
+});
+VOORBEELDEN.forEach(V => { const st = maakStappen(V); if (!klopt(telAtomen(termenVan(REACTIE[V.id]), st.at(-1).coef))) console.error("Voorbeeld eindigt niet kloppend", V.id); });
+
+/* ===================== start ===================== */
+vKies(params.get("voorbeeld") || VOORBEELDEN[0].id);
+vKeuze.value = vs.v.id;
+document.querySelector(`.tabs button[data-tab="${params.get("tab")}"]`)?.click();
+// bij draaien of ander formaat de deeltjes opnieuw tekenen (grootte van de bolletjes hangt van de breedte af)
+let wasSmal = smal();
+window.addEventListener("resize", () => {
+  if (smal() === wasSmal) return;
+  wasSmal = smal();
+  vs.coefGetoond = null; vRender();
+  if (q && q.stap === 3) tekenKloppend();
+});
+</script>
+</body>
+</html>

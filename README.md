@@ -47,6 +47,11 @@ materialen/           Eigen animaties en bestanden, per leerjaar en hoofdstuk
                           ammoniak|methaan|waterstofperoxide|propaan opent dat voorbeeld. &tellen=1 zet in het spel "Atomen
                           automatisch tellen" meteen aan (standaard uit: leerlingen tellen zelf). Reacties voor het spel staan
                           in de lijst REACTIES bovenin het bestand (zin, stoffen met toestand, coëfficiënten, afleiders)
+  3hv/h5/de-mol/          Simulatie: de mol, tellen door te wegen (§5.2); ?tab=mol|vergelijk|stappen opent dat tabblad,
+                          &som=water|koolstofdioxide|zuurstof|keukenzout|glucose|ijzer opent die voorbeeldsom (tabblad stappen)
+  3hv/h5/rekenen-aan-reacties/  Simulatie met spel: rekenen aan reacties via mol (§5.3); ?tab=rekenen|spel opent dat tabblad,
+                          &reactie=<id> kiest een reactie (bijv. water, methaan, roest; zie REACTIES bovenin het bestand).
+                          &molmassa=1 zet in het spel "Molaire massa's gegeven" meteen aan (standaard uit: leerlingen rekenen ze zelf uit)
 ```
 
 De pagina's worden automatisch opgebouwd uit `assets/js/data.js`. **Je past dus alleen dat bestand aan.**

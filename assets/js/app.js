@@ -157,10 +157,14 @@
     document.title = `${j.titel} – Solution`;
 
     $("#inhoud").innerHTML = `
+      <section class="hs-banner">
+        <div class="container">
+          ${kruimelpad([["Home", "index.html"], [j.titel]])}
+          <h1 class="paginakop">${esc(j.ondertitel || j.titel)}</h1>
+          <p class="intro">Kies een hoofdstuk om de animaties, simulaties, spellen en andere digitale materialen te bekijken.</p>
+        </div>
+      </section>
       <div class="container">
-        ${kruimelpad([["Home", "index.html"], [j.titel]])}
-        <h1 class="paginakop">${esc(j.ondertitel || j.titel)}</h1>
-        <p class="intro">Kies een hoofdstuk om de animaties, simulaties, spellen en andere digitale materialen te bekijken.</p>
         <div class="hoofdstukken">
           ${j.hoofdstukken.map((h) => {
             const mats = alleMaterialen(h);
@@ -279,7 +283,8 @@
     document.title = `${deel ? deel.titel + " – " : ""}${m.titel} – Solution`;
 
     $("#inhoud").innerHTML = `
-      <div class="container">
+      <section class="hs-banner">
+        <div class="container">
         ${kruimelpad([["Home", "index.html"], [j.titel, urlJaar(j)], [`Hoofdstuk ${h.nr}`, urlHs(j, h)], [m.titel]])}
         <div class="viewer-kop">
           <div class="tekst">
@@ -296,6 +301,9 @@
             <a class="knop licht" href="${esc(src)}" target="_blank" rel="noopener">Openen in nieuw tabblad ↗</a>
           </div>
         </div>
+        </div>
+      </section>
+      <div class="container">
         ${insluiten ? `
           <div class="frame-wrap${m.formaat === "groot" ? " groot" : ""}" id="frame">
             <iframe src="${esc(src)}" title="${esc(m.titel)}" allowfullscreen
@@ -332,18 +340,6 @@
 
   /* ---------- start ---------- */
 
-  /* ---------- tekeningen in de lege ruimte naast de site (alleen op brede schermen) ----------
-     Op een hoofdstuk- of materiaalpagina het thema van dat hoofdstuk (veld 'thema' in data.js),
-     op de andere pagina's de combinatie "home". */
-  function thema() {
-    const h = vindHs(vindJaar(params.get("jaar")), params.get("h"));
-    const naam = (pagina === "hoofdstuk" || pagina === "materiaal") && h && h.thema ? h.thema : "home";
-    document.body.dataset.thema = naam;
-    document.body.insertAdjacentHTML("beforeend", ["links", "rechts"].map((kant) =>
-      `<div class="decor ${kant}" aria-hidden="true" style="background-image:url('assets/img/thema/${naam}-${kant}.svg')"></div>`).join(""));
-  }
-
   kopEnVoet();
-  thema();
   ({ home, leerjaar, hoofdstuk, materiaal }[pagina] || nietGevonden)();
 })();

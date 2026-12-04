@@ -29,7 +29,7 @@ materialen/<jaar>/h<nr>/<naam>/index.html   eigen animaties en bestanden
 - Een materiaal heeft: `id` (uniek binnen het hoofdstuk, kebab-case), `type` (een sleutel uit `typen`, of een lijst zoals `["simulatie", "oefening"]`), `paragrafen` (bijv. `[2, 3, 4]`), `titel`, `beschrijving`, en `url` of `youtube`. Optioneel: `onderdelen`, `bron`, `embed: false` (voor sites die niet in een iframe mogen).
 - Een onderdeel heeft: `id` (uniek binnen het hoofdstuk), `titel`, `tekst` (wat kun je ermee), optioneel `url` (anders die van de tool), `paragraaf` (nummer) en `type` (bijv. `"oefening"`). De viewer opent een onderdeel via `&deel=<id>` (er staan geen onderdeelknoppen boven het venster; de tool heeft zelf tabbladen of knoppen); ook `?m=<onderdeel-id>` werkt, zodat oude links blijven werken.
 - Nieuw leerjaar: object in `leerjaren` met eigen `id` (bijv. `4h`), `actief: true` zodra er hoofdstukken zijn. Bestanden in `materialen/<id>/`.
-- Tekeningen naast de site (brede schermen): elk hoofdstuk heeft een `thema` in `data.js`; de SVG's in `assets/img/thema/` maak je met `maak-themas.py` (lichte lijntekeningen in de huisstijlkleuren, scheikundig correct). Een nieuw hoofdstuk krijgt een eigen thema.
+- Op brede schermen (≥ 1200 px) is de witte kopband (`.hero`, `.hs-banner`) alleen wit achter de inhoud (1160 px); de vlakken eronder zijn even breed. Elke pagina begint met zo'n kopband.
 - `README.md` is de handleiding voor de docent. Houd die bij als de werkwijze verandert.
 
 ## Huisstijl

@@ -461,6 +461,7 @@ h1, h2, h3 { line-height: 1.2; color: var(--navy-800); }
 .viewer-kop { display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
 .viewer-kop .tekst { flex: 1 1 400px; }
 .viewer-kop h1 { margin: 6px 0 4px; font-size: clamp(1.4rem, 3vw, 1.9rem); }
+.hs-banner .viewer-kop .intro { margin-bottom: 0; }
 .knoppen { display: flex; gap: 8px; flex-wrap: wrap; }
 .knop {
   display: inline-flex; align-items: center; gap: 6px;
@@ -528,27 +529,15 @@ h1, h2, h3 { line-height: 1.2; color: var(--navy-800); }
   .balk .num { min-width: auto; }
 }
 
-/* ---------- tekeningen in de lege ruimte naast de site ----------
-   Alleen op brede schermen, buiten de inhoud (max. 1160 px). Per hoofdstuk een eigen thema (zie data.js). */
-.decor { display: none; }
-@media (min-width: 1600px) {
-  .decor {
-    display: block; position: fixed; top: 64px; bottom: 0; pointer-events: none;
-    width: calc((100vw - 1160px) / 2 - 24px); max-width: 420px;
-    background-repeat: no-repeat; background-position: center; background-size: contain;
-    opacity: .5; z-index: 5;   /* boven de witte kopbanden, onder de kopbalk (20) en de voet */
-  }
-  .decor.links { left: 12px; }
-  .decor.rechts { right: 12px; }
-  body[data-thema="atomen"] .decor { opacity: 1; }   /* illustratie (cutout) in plaats van lijntekening */
-  /* kopband: alleen wit achter de inhoud, zodat de tekeningen doorlopen op de lichtblauwe achtergrond */
+/* ---------- witte kopband even breed als de inhoud ----------
+   Op schermen breder dan de inhoud (1160 px) is de kopband alleen wit achter de inhoud;
+   de vlakken eronder (hoofdstukken, tools, viewer) zijn even breed als die witte band. */
+@media (min-width: 1200px) {
   .hero, .hs-banner {
     --zij: calc((100% - 1160px) / 2);
     border-bottom: 0;
     background: linear-gradient(var(--rand), var(--rand)) bottom center / 1160px 1px no-repeat,
       linear-gradient(90deg, transparent var(--zij), var(--wit) var(--zij), var(--wit) calc(100% - var(--zij)), transparent calc(100% - var(--zij)));
   }
-  /* de vlakken eronder even breed als de witte kopband */
   main > .container, main .sectie > .container { padding-left: 0; padding-right: 0; }
-  .site-footer { position: relative; z-index: 6; }
 }

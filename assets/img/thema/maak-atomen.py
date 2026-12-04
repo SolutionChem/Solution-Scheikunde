@@ -1,6 +1,6 @@
 """Hoofdstuk 1 (Atoombouw en periodiek systeem): illustraties als 'cutout' naast de site.
 Links: atoommodel van koolstof-12 (6 protonen, 6 neutronen; schillen K = 2, L = 4) in perspectief.
-Rechts: een stukje periodiek systeem (periode 1-3) in de kleuren van §1.3."""
+Rechts: een diamant (zuivere koolstof) en een heliumballon."""
 import math, random, sys
 
 import os
@@ -19,9 +19,7 @@ DEFS = """
   <feColorMatrix values="0 0 0 0 .6  0 0 0 0 .7  0 0 0 0 .95  0 0 0 .28 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
 <filter id="schaduw" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dx="6" dy="14"/>
   <feComponentTransfer><feFuncA type="linear" slope=".38"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<linearGradient id="metaal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf1c6"/><stop offset="1" stop-color="#f3d77a"/></linearGradient>
-<linearGradient id="nietmetaal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8bdb5"/><stop offset="1" stop-color="#ec8478"/></linearGradient>
-<linearGradient id="metalloide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0f0"/><stop offset="1" stop-color="#4ea6dc"/></linearGradient>
+<radialGradient id="ballon" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#5f8fcf"/><stop offset=".55" stop-color="#1d4a85"/><stop offset="1" stop-color="#0c1c39"/></radialGradient>
 <filter id="zacht"><feGaussianBlur stdDeviation="2.2"/></filter>
 <filter id="waas"><feGaussianBlur stdDeviation="1.2"/></filter>
 <filter id="gloeiring" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -99,26 +97,55 @@ links += f'<g transform="translate(200 740) rotate(-6)">{tegel("C", "6", "Koolst
 for x, y, r, g in [(330, 120, 6, "elektron"), (70, 560, 7, "proton")]:
     links += bol(x, y, r, g, 'opacity=".8"')
 
-# ---------- rechts: een stukje periodiek systeem (periode 1-3) ----------
-# kleuren zoals in §1.3: metaal geel, niet-metaal rood, metalloide blauw
-M, N, B = "metaal", "nietmetaal", "metalloide"
-PS = [[("H", 1, N)] + [None] * 6 + [("He", 2, N)],
-      [("Li", 3, M), ("Be", 4, M), ("B", 5, B), ("C", 6, N), ("N", 7, N), ("O", 8, N), ("F", 9, N), ("Ne", 10, N)],
-      [("Na", 11, M), ("Mg", 12, M), ("Al", 13, M), ("Si", 14, B), ("P", 15, N), ("S", 16, N), ("Cl", 17, N), ("Ar", 18, N)]]
-c, gap = 37, 4
-w, h = 8 * c + 7 * gap, 3 * c + 2 * gap
-ps = f'<rect x="{-w / 2 - 12}" y="{-h / 2 - 12}" width="{w + 24}" height="{h + 24}" rx="6" fill="#fff"/>'
-for r, rij in enumerate(PS):
-    for k, el in enumerate(rij):
-        if not el: continue
-        sym, nr, soort = el
-        x, y = -w / 2 + k * (c + gap), -h / 2 + r * (c + gap)
-        ps += f'<rect x="{x}" y="{y}" width="{c}" height="{c}" rx="3" fill="url(#{soort})" stroke="#11264a" stroke-opacity=".25"/>'
-        ps += tekst(x + 4, y + 10, nr, 8, 500, "#11264a", "start")
-        ps += tekst(x + c / 2, y + c * .74, sym, 15, 700, "#11264a")
-rechts = f'<g transform="translate(200 420) rotate(-5)" filter="url(#schaduw)">{ps}</g>'
-for x, y, r, g in [(90, 250, 7, "elektron"), (320, 700, 6, "neutron")]:
-    rechts += bol(x, y, r, g, 'opacity=".85"')
+# ---------- rechts: diamant (zuivere koolstof) en een heliumballon ----------
+def diamant(cx, cy, s):
+    """Briljant geslepen diamant, van opzij: kroon boven, paviljoen onder."""
+    P = lambda x, y: (cx + x * s, cy + y * s)
+    tafel = [P(x, -.62) for x in (-.55, -.18, .18, .55)]
+    gord = [P(x, -.2) for x in (-1, -.62, -.2, .2, .62, 1)]
+    punt = P(0, 1)
+    tint = ["#ffffff", "#dbe8f5", "#a9cdee", "#eef4fb", "#7fb4e6", "#cfe3f8", "#5a95cf", "#ffffff"]
+    vlakken = [  # kroon
+        [gord[0], tafel[0], gord[1]], [gord[1], tafel[0], tafel[1], gord[2]], [gord[2], tafel[1], tafel[2], gord[3]],
+        [gord[3], tafel[2], tafel[3], gord[4]], [gord[4], tafel[3], gord[5]],
+        # paviljoen
+        [gord[0], gord[1], P(-.42, .3)], [gord[1], gord[2], punt, P(-.42, .3)], [gord[2], gord[3], punt],
+        [gord[3], gord[4], P(.42, .3), punt], [gord[4], gord[5], P(.42, .3)], [gord[0], P(-.42, .3), punt], [gord[5], P(.42, .3), punt]]
+    kleur = ["#cfe3f8", "#ffffff", "#eef4fb", "#a9cdee", "#7fb4e6",
+             "#5a95cf", "#a9cdee", "#ffffff", "#cfe3f8", "#3f7fbf", "#dbe8f5", "#2f6aa8"]
+    o = f'<ellipse cx="{cx}" cy="{cy + 1.12 * s}" rx="{.6 * s}" ry="{.07 * s}" fill="#11264a" opacity=".16" filter="url(#zacht)"/>'
+    o += f'<g filter="url(#schaduw)">'
+    for v, k in zip(vlakken, kleur):
+        o += '<polygon points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in v) + f'" fill="{k}" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round" stroke-opacity=".9"/>'
+    # stervormige facetten in de kroon en lijnen in het paviljoen
+    for i in range(3):
+        m = ((tafel[i][0] + tafel[i + 1][0]) / 2, gord[0][1])
+        o += f'<polygon points="{tafel[i][0]:.1f},{tafel[i][1]:.1f} {tafel[i + 1][0]:.1f},{tafel[i + 1][1]:.1f} {m[0]:.1f},{m[1]:.1f}" fill="#fff" opacity=".35" stroke="#fff" stroke-width="1"/>'
+    for g in gord[1:5]:
+        o += f'<line x1="{g[0]:.1f}" y1="{g[1]:.1f}" x2="{(g[0] + punt[0]) / 2 * 1 + (g[0] - punt[0]) * .1:.1f}" y2="{(g[1] + punt[1]) / 2:.1f}" stroke="#fff" stroke-opacity=".6" stroke-width="1"/>'
+    o += '<polygon points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in [tafel[0], tafel[3], gord[5], punt, gord[0]]) + '" fill="url(#glans)"/>'
+    return o + "</g>"
+
+
+def glinster(x, y, r):
+    return (f'<path d="M {x} {y - r} Q {x} {y} {x + r} {y} Q {x} {y} {x} {y + r} Q {x} {y} {x - r} {y} Q {x} {y} {x} {y - r} Z" '
+            f'fill="#fff" filter="url(#gloeiring)"/>')
+
+
+def ballon(cx, cy):
+    o = (f'<path d="M {cx} {cy + 98} C {cx - 14} {cy + 150}, {cx + 20} {cy + 190}, {cx - 4} {cy + 250} S {cx + 10} {cy + 320}, {cx - 6} {cy + 360}" '
+         f'fill="none" stroke="#11264a" stroke-opacity=".55" stroke-width="2"/>')
+    o += '<g filter="url(#schaduw)">'
+    o += f'<path d="M {cx - 8} {cy + 104} L {cx + 8} {cy + 104} L {cx} {cy + 92} Z" fill="#163a63"/>'
+    o += f'<ellipse cx="{cx}" cy="{cy}" rx="80" ry="94" fill="url(#ballon)"/>'
+    o += f'<ellipse cx="{cx - 30}" cy="{cy - 42}" rx="16" ry="28" fill="#fff" opacity=".45" transform="rotate(-28 {cx - 30} {cy - 42})"/>'
+    o += tekst(cx, cy + 22, "He", 62, 700, "#fff", extra='opacity=".95"')
+    return o + "</g>"
+
+
+rechts = diamant(200, 300, 125)
+rechts += glinster(112, 205, 16) + glinster(300, 232, 11) + glinster(285, 430, 8)
+rechts += ballon(215, 680)
 
 open(UIT + "atomen-links.svg", "w").write(svg(400, 1000, links))
 open(UIT + "atomen-rechts.svg", "w").write(svg(400, 1000, rechts))

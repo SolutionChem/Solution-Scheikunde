@@ -548,5 +548,7 @@ h1, h2, h3 { line-height: 1.2; color: var(--navy-800); }
     background: linear-gradient(var(--rand), var(--rand)) bottom center / 1160px 1px no-repeat,
       linear-gradient(90deg, transparent var(--zij), var(--wit) var(--zij), var(--wit) calc(100% - var(--zij)), transparent calc(100% - var(--zij)));
   }
+  /* de vlakken eronder even breed als de witte kopband */
+  main > .container, main .sectie > .container { padding-left: 0; padding-right: 0; }
   .site-footer { position: relative; z-index: 6; }
 }

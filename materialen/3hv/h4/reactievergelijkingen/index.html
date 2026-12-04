@@ -442,7 +442,7 @@ const STOFFEN = {
 
 /* Dingen die geen stof zijn (of een mengsel of voorwerp), als afleider in het reactieschema */
 const NEP = {
-  lucht:   { naam: "lucht", waarom: "Lucht is een mengsel van vooral stikstof en zuurstof. In het reactieschema zet je alleen de stof (of stoffen) uit de lucht die reageert." },
+  lucht:   { naam: "lucht", waarom: "Lucht is een mengsel van vooral stikstof en zuurstof. In het reactieschema zet je alleen de stof of stoffen uit de lucht die reageren." },
   warmte:  { naam: "warmte", waarom: "Warmte is energie, geen stof. In een reactieschema staan alleen stoffen." },
   licht:   { naam: "licht", waarom: "Licht is energie, geen stof. In een reactieschema staan alleen stoffen." },
   stroom:  { naam: "elektrische stroom", waarom: "Elektrische stroom is nodig voor de reactie, maar het is energie, geen stof. In een reactieschema staan alleen stoffen." },
@@ -463,11 +463,11 @@ const NEP = {
 const REACTIES = [
   // vorming uit elementen
   { id: "roest", cat: "vorming", zin: "Als ijzer roest, reageert het met zuurstof uit de lucht. Daarbij ontstaat vast ijzer(III)oxide.", l: [["Fe", "s"], ["O2", "g"]], r: [["Fe2O3", "s"]], k: [4, 3, 2], nep: ["lucht"] },
-  { id: "natriumchloride", cat: "vorming", zin: "Natrium reageert heftig met chloorgas. Er ontstaat vast natriumchloride; er komen veel warmte en licht vrij.", l: [["Na", "s"], ["Cl2", "g"]], r: [["NaCl", "s"]], k: [2, 1, 2], nep: ["warmte", "licht"] },
+  { id: "natriumchloride", cat: "vorming", zin: "Natrium reageert heftig met chloorgas. Er ontstaat vast natriumchloride; er komt veel warmte en licht vrij.", l: [["Na", "s"], ["Cl2", "g"]], r: [["NaCl", "s"]], k: [2, 1, 2], nep: ["warmte", "licht"] },
   { id: "aluminiumchloride", cat: "vorming", zin: "Aluminiumfolie reageert met chloorgas tot vast aluminiumchloride. Er komt warmte vrij.", l: [["Al", "s"], ["Cl2", "g"]], r: [["AlCl3", "s"]], k: [2, 3, 2], nep: ["warmte"] },
   { id: "ijzerchloride", cat: "vorming", zin: "IJzerwol gloeit fel op in chloorgas en geeft licht. IJzer reageert daarbij met chloor tot vast ijzer(III)chloride.", l: [["Fe", "s"], ["Cl2", "g"]], r: [["FeCl3", "s"]], k: [2, 3, 2], nep: ["licht"] },
   { id: "ijzersulfide", cat: "vorming", zin: "Je verwarmt een mengsel van ijzerpoeder en zwavelpoeder. IJzer en zwavel reageren met elkaar; er ontstaat vast ijzer(II)sulfide.", l: [["Fe", "s"], ["S", "s"]], r: [["FeS", "s"]], k: [1, 1, 1], nep: ["warmte"] },
-  { id: "zinksulfide", cat: "vorming", zin: "Zinkpoeder en zwavelpoeder reageren na verwarmen heftig met elkaar. Daarbij ontstaat vast zinksulfide.", l: [["Zn", "s"], ["S", "s"]], r: [["ZnS", "s"]], k: [1, 1, 1], nep: ["warmte"] },
+  { id: "zinksulfide", cat: "vorming", zin: "Als je zinkpoeder en zwavelpoeder verwarmt, reageren ze heftig met elkaar. Daarbij ontstaat vast zinksulfide.", l: [["Zn", "s"], ["S", "s"]], r: [["ZnS", "s"]], k: [1, 1, 1], nep: ["warmte"] },
   { id: "magnesiumnitride", cat: "vorming", zin: "Magnesium reageert bij hoge temperatuur met stikstof uit de lucht. Er ontstaat vast magnesiumnitride.", l: [["Mg", "s"], ["N2", "g"]], r: [["Mg3N2", "s"]], k: [3, 1, 1], nep: ["lucht"] },
   { id: "ammoniak", cat: "vorming", zin: "In een fabriek reageren de gassen stikstof en waterstof met elkaar. Daarbij ontstaat het gas ammoniak (NH₃) en komt er warmte vrij.", l: [["N2", "g"], ["H2", "g"]], r: [["NH3", "g"]], k: [1, 3, 2], nep: ["warmte"] },
   { id: "waterstofchloride", cat: "vorming", zin: "Een mengsel van waterstof en chloor ontploft als er licht op valt. Er ontstaat het gas waterstofchloride.", l: [["H2", "g"], ["Cl2", "g"]], r: [["HCl", "g"]], k: [1, 1, 2], nep: ["licht"] },
@@ -477,25 +477,25 @@ const REACTIES = [
   { id: "natriumoxide", cat: "vorming", zin: "Een vers stukje natrium wordt aan de lucht snel dof. Natrium reageert dan met zuurstof uit de lucht tot vast natriumoxide.", l: [["Na", "s"], ["O2", "g"]], r: [["Na2O", "s"]], k: [4, 1, 2], nep: ["lucht"] },
   { id: "kopersulfide", cat: "vorming", zin: "Als je koper samen met zwavel verhit, reageren ze met elkaar. Er ontstaat vast koper(I)sulfide.", l: [["Cu", "s"], ["S", "s"]], r: [["Cu2S", "s"]], k: [2, 1, 1], nep: ["warmte"] },
   { id: "zilversulfide", cat: "vorming", zin: "Zilveren bestek wordt na een tijdje zwart: zilver reageert met zwavel tot vast zilversulfide.", l: [["Ag", "s"], ["S", "s"]], r: [["Ag2S", "s"]], k: [2, 1, 1], nep: ["bestek"] },
-  { id: "magnesiumchloride", cat: "vorming", zin: "Magnesium reageert met chloorgas tot vast magnesiumchloride. Er komen warmte en licht vrij.", l: [["Mg", "s"], ["Cl2", "g"]], r: [["MgCl2", "s"]], k: [1, 1, 1], nep: ["licht"] },
+  { id: "magnesiumchloride", cat: "vorming", zin: "Magnesium reageert met chloorgas tot vast magnesiumchloride. Er komt warmte en licht vrij.", l: [["Mg", "s"], ["Cl2", "g"]], r: [["MgCl2", "s"]], k: [1, 1, 1], nep: ["licht"] },
   { id: "methaan-maken", cat: "vorming", zin: "Vaste koolstof reageert bij hoge temperatuur met waterstof. Er ontstaat het gas methaan (CH₄).", l: [["C", "s"], ["H2", "g"]], r: [["CH4", "g"]], k: [1, 2, 1], nep: ["warmte"] },
   // verbranding
-  { id: "magnesium", cat: "verbranding", zin: "Magnesiumlint verbrandt met een fel wit licht. Magnesium reageert met zuurstof; er ontstaat wit, vast magnesiumoxide.", l: [["Mg", "s"], ["O2", "g"]], r: [["MgO", "s"]], k: [2, 1, 2], nep: ["licht"] },
-  { id: "waterstof", cat: "verbranding", zin: "Een vonk laat waterstof verbranden met een knal. Waterstof reageert met zuurstof; daarbij ontstaat waterdamp.", l: [["H2", "g"], ["O2", "g"]], r: [["H2O", "g"]], k: [2, 1, 2], nep: ["vonk", "waterdamp"] },
+  { id: "magnesium", cat: "verbranding", zin: "Magnesiumlint verbrandt met een felwit licht. Magnesium reageert met zuurstof; er ontstaat wit, vast magnesiumoxide.", l: [["Mg", "s"], ["O2", "g"]], r: [["MgO", "s"]], k: [2, 1, 2], nep: ["licht"] },
+  { id: "waterstof", cat: "verbranding", zin: "Door een vonk verbrandt waterstof met een knal. Waterstof reageert met zuurstof; daarbij ontstaat waterdamp.", l: [["H2", "g"], ["O2", "g"]], r: [["H2O", "g"]], k: [2, 1, 2], nep: ["vonk", "waterdamp"] },
   { id: "methaan", cat: "verbranding", zin: "Aardgas bestaat vooral uit methaan (CH₄). Als methaan verbrandt, reageert het met zuurstof. Er ontstaan koolstofdioxide en waterdamp.", l: [["CH4", "g"], ["O2", "g"]], r: [["CO2", "g"], ["H2O", "g"]], k: [1, 2, 1, 2], nep: ["aardgas", "waterdamp"] },
   { id: "propaan", cat: "verbranding", zin: "In een gasbrander verbrandt het gas propaan (C₃H₈). Propaan reageert met zuurstof; er ontstaan koolstofdioxide en waterdamp.", l: [["C3H8", "g"], ["O2", "g"]], r: [["CO2", "g"], ["H2O", "g"]], k: [1, 5, 3, 4], nep: ["vlam"] },
   { id: "ethaan", cat: "verbranding", zin: "Het gas ethaan (C₂H₆) verbrandt met zuurstof. Er ontstaan koolstofdioxide en waterdamp, en er komt warmte vrij.", l: [["C2H6", "g"], ["O2", "g"]], r: [["CO2", "g"], ["H2O", "g"]], k: [2, 7, 4, 6], nep: ["warmte"] },
   { id: "ethanol", cat: "verbranding", zin: "In een spiritusbrander verbrandt vloeibare ethanol (C₂H₆O). Ethanol reageert met zuurstof; er ontstaan koolstofdioxide en waterdamp.", l: [["C2H6O", "l"], ["O2", "g"]], r: [["CO2", "g"], ["H2O", "g"]], k: [1, 3, 2, 3], nep: ["vlam"] },
   { id: "ethyn", cat: "verbranding", zin: "In een lasbrander verbrandt het gas ethyn (C₂H₂) met zuurstof. Er ontstaan koolstofdioxide en waterdamp; de vlam is meer dan 3000 °C heet.", l: [["C2H2", "g"], ["O2", "g"]], r: [["CO2", "g"], ["H2O", "g"]], k: [2, 5, 4, 2], nep: ["vlam"] },
   { id: "koolstof", cat: "verbranding", zin: "Houtskool bestaat vooral uit koolstof. Als koolstof verbrandt, reageert het met zuurstof tot het gas koolstofdioxide.", l: [["C", "s"], ["O2", "g"]], r: [["CO2", "g"]], k: [1, 1, 1], nep: ["houtskool"] },
-  { id: "koolstofmonoxide", cat: "verbranding", zin: "Als koolstof verbrandt met te weinig lucht, reageert het met zuurstof tot het giftige gas koolstofmonoxide.", l: [["C", "s"], ["O2", "g"]], r: [["CO", "g"]], k: [2, 1, 2], nep: ["lucht"] },
+  { id: "koolstofmonoxide", cat: "verbranding", zin: "Als koolstof met te weinig lucht verbrandt, reageert het met zuurstof tot het giftige gas koolstofmonoxide.", l: [["C", "s"], ["O2", "g"]], r: [["CO", "g"]], k: [2, 1, 2], nep: ["lucht"] },
   { id: "zwavel", cat: "verbranding", zin: "Zwavel verbrandt met een blauwe vlam. Zwavel reageert met zuurstof tot het gas zwaveldioxide.", l: [["S", "s"], ["O2", "g"]], r: [["SO2", "g"]], k: [1, 1, 1], nep: ["vlam"] },
   { id: "co-verbranden", cat: "verbranding", zin: "Het gas koolstofmonoxide verbrandt met een blauwe vlam. Het reageert met zuurstof tot koolstofdioxide.", l: [["CO", "g"], ["O2", "g"]], r: [["CO2", "g"]], k: [2, 1, 2], nep: ["vlam"] },
   { id: "waterstofsulfide", cat: "verbranding", zin: "Het gas waterstofsulfide (H₂S) stinkt naar rotte eieren. Het verbrandt met zuurstof tot zwaveldioxide en waterdamp.", l: [["H2S", "g"], ["O2", "g"]], r: [["SO2", "g"], ["H2O", "g"]], k: [2, 3, 2, 2], nep: ["waterdamp"] },
-  { id: "aluminium", cat: "verbranding", zin: "Aluminiumpoeder verbrandt met een fel licht in zuurstof. Er ontstaat vast aluminiumoxide.", l: [["Al", "s"], ["O2", "g"]], r: [["Al2O3", "s"]], k: [4, 3, 2], nep: ["licht"] },
+  { id: "aluminium", cat: "verbranding", zin: "Aluminiumpoeder verbrandt in zuurstof met een fel licht. Er ontstaat vast aluminiumoxide.", l: [["Al", "s"], ["O2", "g"]], r: [["Al2O3", "s"]], k: [4, 3, 2], nep: ["licht"] },
   { id: "calcium", cat: "verbranding", zin: "Calcium verbrandt met een oranjerode vlam. Calcium reageert met zuurstof tot vast calciumoxide.", l: [["Ca", "s"], ["O2", "g"]], r: [["CaO", "s"]], k: [2, 1, 2], nep: ["vlam"] },
   { id: "zink", cat: "verbranding", zin: "Zinkpoeder verbrandt in een vlam. Zink reageert met zuurstof tot wit, vast zinkoxide.", l: [["Zn", "s"], ["O2", "g"]], r: [["ZnO", "s"]], k: [2, 1, 2], nep: ["vlam"] },
-  { id: "koperoxide", cat: "verbranding", zin: "Als je koper sterk verhit in de lucht, reageert het met zuurstof. Er ontstaat zwart, vast koper(II)oxide.", l: [["Cu", "s"], ["O2", "g"]], r: [["CuO", "s"]], k: [2, 1, 2], nep: ["lucht"] },
+  { id: "koperoxide", cat: "verbranding", zin: "Als je koper in de lucht sterk verhit, reageert het met zuurstof. Er ontstaat zwart, vast koper(II)oxide.", l: [["Cu", "s"], ["O2", "g"]], r: [["CuO", "s"]], k: [2, 1, 2], nep: ["lucht"] },
   // ontleding
   { id: "water-ontleden", cat: "ontleding", zin: "Met elektrische stroom kun je vloeibaar water ontleden. Er ontstaan de gassen waterstof en zuurstof.", l: [["H2O", "l"]], r: [["H2", "g"], ["O2", "g"]], k: [2, 2, 1], nep: ["stroom"] },
   { id: "waterstofperoxide", cat: "ontleding", zin: "Waterstofperoxide (H₂O₂), opgelost in water, ontleedt langzaam. Er ontstaan vloeibaar water en zuurstofgas.", l: [["H2O2", "aq"]], r: [["H2O", "l"], ["O2", "g"]], k: [2, 2, 1], nep: ["warmte"] },
@@ -511,7 +511,7 @@ const REACTIES = [
   { id: "hoogoven-c", cat: "overig", zin: "Vast ijzer(III)oxide reageert in een hoogoven met koolstof. Er ontstaan vloeibaar ijzer en koolstofdioxide.", l: [["Fe2O3", "s"], ["C", "s"]], r: [["Fe", "l"], ["CO2", "g"]], k: [2, 3, 4, 3], nep: ["hoogoven"] },
   { id: "koper-winnen", cat: "overig", zin: "Vast koper(II)oxide reageert bij verhitten met koolstof. Er ontstaan vast koper en koolstofdioxide.", l: [["CuO", "s"], ["C", "s"]], r: [["Cu", "s"], ["CO2", "g"]], k: [2, 1, 2, 1], nep: ["warmte"] },
   { id: "koperoxide-waterstof", cat: "overig", zin: "Je leidt waterstof over heet, vast koper(II)oxide. Er ontstaan vast koper en waterdamp.", l: [["CuO", "s"], ["H2", "g"]], r: [["Cu", "s"], ["H2O", "g"]], k: [1, 1, 1, 1], nep: ["waterdamp"] },
-  { id: "magnesium-co2", cat: "overig", zin: "Brandend magnesium blijft branden in koolstofdioxide. Magnesium reageert met koolstofdioxide; er ontstaan vast magnesiumoxide en zwarte, vaste koolstof (roet).", l: [["Mg", "s"], ["CO2", "g"]], r: [["MgO", "s"], ["C", "s"]], k: [2, 1, 2, 1], nep: ["roet"] },
+  { id: "magnesium-co2", cat: "overig", zin: "Magnesium blijft zelfs in koolstofdioxide branden. Het reageert met koolstofdioxide; er ontstaan vast magnesiumoxide en zwarte, vaste koolstof (roet).", l: [["Mg", "s"], ["CO2", "g"]], r: [["MgO", "s"], ["C", "s"]], k: [2, 1, 2, 1], nep: ["roet"] },
   { id: "magnesium-stoom", cat: "overig", zin: "Heet magnesium reageert met stoom. Er ontstaan vast magnesiumoxide en waterstofgas.", l: [["Mg", "s"], ["H2O", "g"]], r: [["MgO", "s"], ["H2", "g"]], k: [1, 1, 1, 1], nep: ["stoom"] },
   { id: "automotor", cat: "overig", zin: "In een automotor is het zo heet dat stikstof en zuurstof uit de lucht met elkaar reageren. Er ontstaat het gas stikstofmonoxide.", l: [["N2", "g"], ["O2", "g"]], r: [["NO", "g"]], k: [1, 1, 2], nep: ["lucht"] },
   { id: "stikstofdioxide", cat: "overig", zin: "Het gas stikstofmonoxide reageert in de lucht met zuurstof. Er ontstaat het bruine gas stikstofdioxide.", l: [["NO", "g"], ["O2", "g"]], r: [["NO2", "g"]], k: [2, 1, 2], nep: ["lucht"] },
@@ -752,7 +752,7 @@ function maakStappen(V) {
   termen.forEach(([f, t]) => (groep[t] = groep[t] || []).push(naamVan(f)));
   const toestTekst = Object.entries(groep).map(([t, namen]) => `${TOEST[t]} (${t}): ${lijst(namen)}`).join("; ");
   st.push({ titel: "Reactieschema", kort: "Namen: beginstoffen links, reactieproducten rechts.", toon: 1, coef: een,
-    tekst: `${hoofdletter(meervoud(L.length, "beginstof", "beginstoffen"))} ${lijst(L)} links van de pijl, ${meervoud(Rn.length, "reactieproduct", "reactieproducten")} ${lijst(Rn)} rechts. Achter elke stof de toestand: ${toestTekst}.` });
+    tekst: `${meervoud(L.length, "De beginstof", "De beginstoffen")} ${lijst(L)} ${meervoud(L.length, "staat", "staan")} links van de pijl, ${meervoud(Rn.length, "het reactieproduct", "de reactieproducten")} ${lijst(Rn)} rechts. Achter elke stof staat de toestand: ${toestTekst}.` });
   // formules
   const notities = [...new Set(termen.map(([f]) => f))].map(f => {
     const s = soort(f), N = hoofdletter(naamVan(f));
@@ -867,8 +867,12 @@ function spelScherm(welk) {
 }
 function spelNieuw() {
   // per ronde elke soort reactie ongeveer even vaak; liefst reacties die je nog niet had
+  // Vijf unieke vragen: geen reactie twee keer, en ook geen twee reacties die hetzelfde zijn op het metaal na
+  // (bijv. 2 Mg + O₂ → 2 MgO en 2 Zn + O₂ → 2 ZnO). Die hebben dezelfde 'vorm'.
+  const vorm = R => R.k.join(",") + "|" + termenVan(R).map(([f]) => f.replace(/[A-Z][a-z]?/g, m => METALEN.includes(m) ? "M" : m)).join("+");
   const kies = cat => {
-    const alle = REACTIES.filter(r => r.cat === cat && !gekozen.includes(r.id));
+    const vormen = gekozen.map(id => vorm(REACTIE[id]));
+    const alle = REACTIES.filter(r => r.cat === cat && !gekozen.includes(r.id) && !vormen.includes(vorm(r)));
     const nieuw = alle.filter(r => !sp.gehad.has(r.id));
     return schud(nieuw.length ? nieuw : alle)[0].id;
   };
@@ -1029,7 +1033,7 @@ function controleerSchema() {
     if (!v.t) { q.markeer[key] = "fout"; q.markeerT[key] = true; fouten.push(`Kies bij ${naamVan(f)} nog de toestand.`); }
     else if (v.t !== toest[f]) {
       q.markeer[key] = "fout"; q.markeerT[key] = true;
-      fouten.push(`De toestand van ${naamVan(f)} klopt niet: ${naamVan(f)} is hier niet ${TOEST[v.t]} (${v.t}).`);
+      fouten.push(`De toestand van ${naamVan(f)} klopt niet: ${naamVan(f)} is hier niet ${{ s: "vast", l: "vloeibaar", g: "een gas", aq: "opgelost in water" }[v.t]} (${v.t}).`);
       hints.push(R.zin.match(/vast|vloeibaar|gesmolten|gas|damp|stoom|opgelost/i) ? "Tip: lees de zin nog eens; er staat vaak in of een stof vast, vloeibaar, gesmolten, een gas of opgelost is. Staat het er niet, denk dan aan kamertemperatuur." : "Tip: denk aan kamertemperatuur: is de stof dan vast, vloeibaar of een gas?");
     }
   }));

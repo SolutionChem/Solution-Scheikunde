@@ -13,7 +13,7 @@ window.SOLUTION = {
   /* Versie van de materialen. Verhoog dit (bijv. de datum) als je een animatie of
      simulatie in materialen/ hebt aangepast: browsers laden dan zeker de nieuwe versie
      in plaats van een oude uit hun geheugen (cache). */
-  versie: "2026-12-04d",
+  versie: "2026-12-04h",
 
   /* Soorten materiaal. Je kunt hier zelf soorten aan toevoegen. */
   typen: {
@@ -292,7 +292,59 @@ window.SOLUTION = {
             { nr: 2, titel: "De mol", pagina: 149 },
             { nr: 3, titel: "Rekenen aan reacties", pagina: 155 }
           ],
-          materialen: []
+          materialen: [
+            {
+              id: "de-mol",
+              type: "simulatie",
+              paragrafen: [2],
+              titel: "De mol: tellen door te wegen",
+              beschrijving: "Een mol is een pakketje van 6,02·10²³ deeltjes. Zie op een weegschaal hoeveel gram dat is, vergelijk twee stoffen en reken stap voor stap tussen gram, mol en aantal deeltjes.",
+              url: "materialen/3hv/h5/de-mol/index.html",
+              formaat: "groot",
+              onderdelen: [
+                {
+                  id: "tellen-door-te-wegen",
+                  titel: "Tellen door te wegen",
+                  tekst: "Kies een stof en het aantal mol. Je ziet de massa op de weegschaal, het aantal deeltjes en de verhoudingstabel en formules die erbij horen."
+                },
+                {
+                  id: "mol-vergelijken",
+                  titel: "Vergelijken",
+                  tekst: "Twee stoffen op een balans: evenveel mol is niet evenveel gram, en evenveel gram is niet evenveel deeltjes.",
+                  url: "materialen/3hv/h5/de-mol/index.html?tab=vergelijk"
+                },
+                {
+                  id: "mol-stap-voor-stap",
+                  titel: "Stap voor stap rekenen",
+                  tekst: "Voorbeeldsommen van gram naar mol, van mol naar gram en naar het aantal deeltjes, met een verhoudingstabel en met een formule.",
+                  url: "materialen/3hv/h5/de-mol/index.html?tab=stappen"
+                }
+              ]
+            },
+            {
+              id: "rekenen-aan-reacties",
+              type: ["simulatie", "oefening"],
+              paragrafen: [3],
+              titel: "Rekenen aan reacties",
+              beschrijving: "Hoeveel gram ontstaat er, of hoeveel gram is er nodig? Reken via mol: van gram naar mol, de molverhouding uit de reactievergelijking en van mol naar gram. Met een spel.",
+              url: "materialen/3hv/h5/rekenen-aan-reacties/index.html",
+              formaat: "groot",
+              onderdelen: [
+                {
+                  id: "rekenen-stap-voor-stap",
+                  titel: "Rekenen aan een reactie",
+                  tekst: "Kies een reactie, de gegeven stof met de massa en de gevraagde stof. Reken met het stappenplan uit het boek, met formules en verhoudingstabellen, en controleer of je antwoord logisch is."
+                },
+                {
+                  id: "reken-het-uit",
+                  type: "oefening",
+                  titel: "Spel: reken het uit",
+                  tekst: "Vijf vragen over reacties. Vul de molaire massa's, het aantal mol en de massa in en krijg uitleg bij elke fout.",
+                  url: "materialen/3hv/h5/rekenen-aan-reacties/index.html?tab=spel"
+                }
+              ]
+            }
+          ]
         }
       ]
     }

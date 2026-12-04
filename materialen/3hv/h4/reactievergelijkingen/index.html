@@ -867,8 +867,12 @@ function spelScherm(welk) {
 }
 function spelNieuw() {
   // per ronde elke soort reactie ongeveer even vaak; liefst reacties die je nog niet had
+  // Vijf unieke vragen: geen reactie twee keer, en ook geen twee reacties die hetzelfde zijn op het metaal na
+  // (bijv. 2 Mg + O₂ → 2 MgO en 2 Zn + O₂ → 2 ZnO). Die hebben dezelfde 'vorm'.
+  const vorm = R => R.k.join(",") + "|" + termenVan(R).map(([f]) => f.replace(/[A-Z][a-z]?/g, m => METALEN.includes(m) ? "M" : m)).join("+");
   const kies = cat => {
-    const alle = REACTIES.filter(r => r.cat === cat && !gekozen.includes(r.id));
+    const vormen = gekozen.map(id => vorm(REACTIE[id]));
+    const alle = REACTIES.filter(r => r.cat === cat && !gekozen.includes(r.id) && !vormen.includes(vorm(r)));
     const nieuw = alle.filter(r => !sp.gehad.has(r.id));
     return schud(nieuw.length ? nieuw : alle)[0].id;
   };

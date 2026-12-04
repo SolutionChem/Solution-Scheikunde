@@ -172,37 +172,44 @@
 
   /* schakelaar */
   .ps-kaart { margin-top: 12px; }
-  /* periodiek systeem: hetzelfde als in Bouw een atoom (§1.2), met de atoommassa (zoals in §1.3 en de Binas) */
-  .pse-wrap { container-type: inline-size; }
-  .pse {
-    display: grid; width: 95%; margin: 0 auto;
-    grid-template-columns: 1.4em repeat(18, minmax(0, 1fr));
-    grid-template-rows: auto repeat(7, auto) .8em repeat(2, auto);
-    padding: 1.2cqw 1.6cqw 1.6cqw 0;
-  }
-  .pse .gnr, .pse .pnr {
-    font-weight: 700; color: var(--tekst); display: grid; place-items: center;
-    font-size: clamp(8px, 1.9cqw, 14px);
-  }
-  .pse .gnr { padding-bottom: 3px; }
-  .pse .el {
-    aspect-ratio: 1; border: 1px solid #2b2b2b; margin: 0 -1px -1px 0; padding: 0;
-    display: grid; place-items: center; position: relative;
-    font-weight: 700; font-size: clamp(8px, 2.35cqw, 17px); color: #111;
-    transition: transform .12s ease, box-shadow .12s ease;
-  }
+  /* periodiek systeem zoals de poster van de methode: atoommassa, symbool, atoomnummer en naam per element */
+  .pse-scroll { overflow-x: auto; }
+  .veeg { display: none; margin: -4px 0 6px; font-size: .8rem; color: var(--zacht); }
+  @media (max-width: 800px) { .veeg { display: block; } }
+  .pse-wrap { container-type: inline-size; min-width: 760px; }
+  .pse { display: grid; grid-template-columns: 2.2cqw repeat(18, minmax(0, 1fr)); grid-template-rows: auto repeat(7, auto) 1.4cqw repeat(2, auto);
+    gap: .45cqw; padding: 0 .4cqw .4cqw 0; color: var(--navy); }
+  .pse .gnr, .pse .pnr { font-weight: 700; display: grid; place-items: center; font-size: 1.25cqw; }
+  .pse .el { aspect-ratio: .8; border-radius: .35cqw; border: 1px solid rgba(17,38,74,.14); display: grid; grid-template-rows: auto 1fr auto auto;
+    padding: .3cqw .35cqw .2cqw; min-width: 0; overflow: hidden; line-height: 1.05; }
+  .pse .am, .pse .nr { font-size: .95cqw; }
+  .pse .sy { font-size: 2.55cqw; font-weight: 700; text-align: center; align-self: center; }
+  .pse .nm { font-size: .68cqw; text-align: center; white-space: nowrap; }
   .pse .nietmetaal { background: var(--nietmetaal); }
   .pse .metalloide { background: var(--metalloide); }
   .pse .metaal { background: var(--metaal); }
-  .pse .leegvak { border: 1px dashed #2b2b2b; margin: 0 -1px -1px 0; }
-  .pse .pse-legenda {
-    grid-column: 5 / span 9; grid-row: 2 / span 2; display: flex; flex-wrap: wrap;
-    align-content: center; gap: .4em 1.4em; padding-left: .6em; font-size: clamp(8px, 1.8cqw, 13px);
-  }
-  .pse .pse-legenda span { display: inline-flex; align-items: center; gap: .5em; }
-  .pse .pse-legenda i { width: 1.6em; height: 1.2em; border: 1px solid #2b2b2b; display: inline-block; }
-  .pse .el { grid-template-rows: auto auto; align-content: center; gap: 0; line-height: 1.05; }
-  .pse .el .am { font-size: clamp(6px, 1.3cqw, 10px); font-weight: 600; }
+  .pse .reeks { background: var(--metaal); border-radius: .35cqw; border: 1px dashed #a08a3c; display: grid; place-content: center; text-align: center;
+    font-size: .75cqw; line-height: 1.2; }
+  .pse .reeks b { font-size: 1.05cqw; }
+  .pse .pse-legenda { grid-column: 4 / 14; grid-row: 2 / 5; border: 1px solid var(--rand); border-radius: .8cqw; background: #fff;
+    display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; gap: .6cqw 2cqw; padding: 1cqw 1.6cqw; align-items: center; }
+  .pse .leg-lijst { display: grid; gap: .9cqw; }
+  .pse .leg-lijst h3 { margin: 0; font-size: 1cqw; letter-spacing: .04em; }
+  .pse .leg-lijst span { display: flex; align-items: center; gap: 1cqw; font-weight: 700; font-size: 1.3cqw; }
+  .pse .leg-lijst i { width: 2.4cqw; height: 2.4cqw; border-radius: .3cqw; border: 1px solid rgba(17,38,74,.14); }
+  .pse .voorbeeld { display: grid; grid-template-columns: 1fr 10cqw 1fr; grid-template-rows: auto 1fr auto auto; justify-self: center; column-gap: 0; }
+  .pse .voorbeeld .kader { grid-column: 2; grid-row: 1 / 5; border: 1px solid #9aa8bc; border-radius: .4cqw; background: #fff; }
+  .pse .voorbeeld .v { grid-column: 2; z-index: 1; padding: 0 .7cqw; line-height: 1.1; }
+  .pse .voorbeeld .v.am { grid-row: 1; font-size: 2cqw; padding-top: .4cqw; }
+  .pse .voorbeeld .v.sy { grid-row: 2; font-size: 4.6cqw; }
+  .pse .voorbeeld .v.nr { grid-row: 3; font-size: 2cqw; }
+  .pse .voorbeeld .v.nm { grid-row: 4; font-size: 1.4cqw; padding-bottom: .4cqw; }
+  .pse .voorbeeld .lab { font-size: 1.05cqw; display: flex; align-items: center; gap: .4cqw; white-space: nowrap; }
+  .pse .voorbeeld .lab::after, .pse .voorbeeld .lab.r::before { content: ""; flex: 1; min-width: 1.2cqw; border-top: 1px solid #9aa8bc; }
+  .pse .voorbeeld .lab.r::after { display: none; }
+  .pse .voorbeeld .lab.l { grid-column: 1; justify-content: flex-end; }
+  .pse .voorbeeld .lab.r { grid-column: 3; }
+  .pse .voet { grid-column: 1 / -1; font-size: .95cqw; color: var(--zacht); }
   /* stap 2 in het spel: de leerling onderstreept zelf */
   .stap2 { text-align: center; font-size: .84rem; color: var(--zacht); margin: 3px 0 0; line-height: 1.9; }
   .stap2 > b { color: var(--navy); font-family: var(--kop); letter-spacing: .06em; text-transform: uppercase; font-weight: 600; font-size: .78rem; }
@@ -375,8 +382,9 @@
         </div>
       </div>
       <div class="kaart ps-kaart" id="s-ps-kaart" hidden>
-        <h2>Periodiek systeem</h2>
-        <div id="s-ps"></div>
+        <h2>Periodiek systeem der elementen</h2>
+        <p class="klein veeg">Veeg opzij om het hele periodiek systeem te zien.</p>
+        <div class="pse-scroll" id="s-ps"></div>
       </div>
     </div>
   </section>
@@ -963,7 +971,8 @@ mSchakelaars.forEach(el => {
 });
 
 /* ===================== periodiek systeem =====================
-   Hetzelfde periodiek systeem als in Bouw een atoom (§1.2): groep- en periodenummers,
+   Zoals het periodiek systeem van de methode (poster): per element de relatieve atoommassa, het symbool,
+   het atoomnummer en de naam. Kleuren en indeling zoals in Bouw een atoom (§1.2): groep- en periodenummers,
    niet-metaal / metalloïde / metaal. Alle elementen even duidelijk, zonder markering.
    Hier staat ook de atoommassa bij elk element (zoals in het periodiek systeem van §1.3 en de Binas). */
 const SYMBOLEN = ("H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn " +
@@ -971,23 +980,9 @@ const SYMBOLEN = ("H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr
   "Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu " +
   "Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og").split(" ");
 
-const NAMEN = ["Waterstof", "Helium", "Lithium", "Beryllium", "Boor", "Koolstof", "Stikstof",
-  "Zuurstof", "Fluor", "Neon", "Natrium", "Magnesium", "Aluminium", "Silicium", "Fosfor",
-  "Zwavel", "Chloor", "Argon", "Kalium", "Calcium", "Scandium", "Titanium", "Vanadium", "Chroom",
-  "Mangaan", "IJzer", "Kobalt", "Nikkel", "Koper", "Zink", "Gallium", "Germanium", "Arseen", "Seleen",
-  "Broom", "Krypton", "Rubidium", "Strontium", "Yttrium", "Zirkonium", "Niobium", "Molybdeen",
-  "Technetium", "Ruthenium", "Rhodium", "Palladium", "Zilver", "Cadmium", "Indium", "Tin", "Antimoon",
-  "Telluur", "Jodium", "Xenon", "Cesium", "Barium", "Lanthaan", "Cerium", "Praseodymium", "Neodymium",
-  "Promethium", "Samarium", "Europium", "Gadolinium", "Terbium", "Dysprosium", "Holmium", "Erbium",
-  "Thulium", "Ytterbium", "Lutetium", "Hafnium", "Tantaal", "Wolfraam", "Rhenium", "Osmium", "Iridium",
-  "Platina", "Goud", "Kwik", "Thallium", "Lood", "Bismut", "Polonium", "Astaat", "Radon", "Francium",
-  "Radium", "Actinium", "Thorium", "Protactinium", "Uraan", "Neptunium", "Plutonium", "Americium",
-  "Curium", "Berkelium", "Californium", "Einsteinium", "Fermium", "Mendelevium", "Nobelium",
-  "Lawrencium", "Rutherfordium", "Dubnium", "Seaborgium", "Bohrium", "Hassium", "Meitnerium",
-  "Darmstadtium", "Roentgenium", "Copernicium", "Nihonium", "Flerovium", "Moscovium", "Livermorium",
-  "Tennessine", "Oganesson"];
+const NAMEN = ("Waterstof Helium Lithium Beryllium Boor Koolstof Stikstof Zuurstof Fluor Neon Natrium Magnesium Aluminium Silicium Fosfor Zwavel Chloor Argon Kalium Calcium Scandium Titaan Vanadium Chroom Mangaan IJzer Kobalt Nikkel Koper Zink Gallium Germanium Arseen Seleen Broom Krypton Rubidium Strontium Yttrium Zirkonium Niobium Molybdeen Technetium Ruthenium Rhodium Palladium Zilver Cadmium Indium Tin Antimoon Telluur Jood Xenon Cesium Barium Lanthaan Cerium Praseodymium Neodymium Promethium Samarium Europium Gadolinium Terbium Dysprosium Holmium Erbium Thulium Ytterbium Lutetium Hafnium Tantaal Wolfraam Renium Osmium Iridium Platina Goud Kwik Thallium Lood Bismut Polonium Astaat Radon Francium Radium Actinium Thorium Protactinium Uraan Neptunium Plutonium Americium Curium Berkelium Californium Einsteinium Fermium Mendelevium Nobelium Lawrencium Rutherfordium Dubnium Seaborgium Bohrium Hassium Meitnerium Darmstadtium Roentgenium Copernicium Nihonium Flerovium Moscovium Livermorium Tennessine Oganesson").split(" ");
 
-const ATOOMMASSA = ("1,008 4,003 6,941 9,012 10,81 12,01 14,01 16,00 19,00 20,18 22,99 24,31 26,98 28,09 30,97 32,06 35,45 39,95 39,10 40,08 44,96 47,87 50,94 52,00 54,94 55,85 58,93 58,69 63,55 65,38 69,72 72,64 74,92 78,96 79,90 83,80 85,47 87,62 88,91 91,22 92,91 95,94 (98) 101,1 102,9 106,4 107,9 112,4 114,8 118,7 121,8 127,6 126,9 131,3 132,9 137,3 138,9 140,1 140,9 144,2 (145) 150,4 152,0 157,3 158,9 162,5 164,9 167,3 168,9 173,0 175,0 178,5 180,9 183,8 186,2 190,2 192,2 195,1 197,0 200,6 204,4 207,2 209,0 (209) (210) (222) (223) (226) (227) 232,0 (231) 238,0 (237) (244) (243) (247) (247) (251) (252) (257) (258) (259) (262) (267) (268) (269) (270) (269) (278) (281) (281) (285) (286) (289) (288) (293) (294) (294)").split(" ");
+const ATOOMMASSA = ("1,008 4,003 6,941 9,012 10,81 12,01 14,01 16,00 19,00 20,18 22,99 24,31 26,98 28,09 30,97 32,06 35,45 39,95 39,10 40,08 44,96 47,87 50,94 52,00 54,94 55,85 58,93 58,69 63,55 65,38 69,72 72,63 74,92 78,97 79,90 83,80 85,47 87,62 88,91 91,22 92,91 95,95 (98) 101,1 102,9 106,4 107,9 112,4 114,8 118,7 121,8 127,6 126,9 131,3 132,9 137,3 138,9 140,1 140,9 144,2 (145) 150,4 152,0 157,3 158,9 162,5 164,9 167,3 168,9 173,0 175,0 178,5 180,9 183,8 186,2 190,2 192,2 195,1 197,0 200,6 204,4 207,2 209,0 (209) (210) (222) (223) (226) (227) 232,0 (231) 238,0 (237) (244) (243) (247) (247) (251) (252) (257) (258) (259) (262) (267) (268) (269) (270) (269) (278) (281) (282) (285) (286) (289) (288) (293) (294) (294)").split(" ");
 
 const NIET_METAAL = [1, 2, 6, 7, 8, 9, 10, 15, 16, 17, 18, 34, 35, 36, 53, 54, 86, 118];
 const METALLOIDE = [5, 14, 32, 33, 51, 52, 84, 85, 117];
@@ -1012,19 +1007,26 @@ function positie(z) {
 }
 
 function pseHTML() {
-  let s = `<div class="pse-wrap"><div class="pse" role="group" aria-label="Periodiek systeem">`;
+  let s = `<div class="pse-wrap"><div class="pse" role="group" aria-label="Periodiek systeem der elementen">`;
   for (let g = 1; g <= 18; g++) s += `<div class="gnr" style="grid-row:1;grid-column:${g + 1}">${g}</div>`;
   for (let p = 1; p <= 7; p++) s += `<div class="pnr" style="grid-row:${p + 1};grid-column:1">${p}</div>`;
   s += `<div class="pse-legenda">
-      <span><i style="background:var(--nietmetaal)"></i>Niet-metaal</span>
-      <span><i style="background:var(--metalloide)"></i>Metalloïde</span>
-      <span><i style="background:var(--metaal)"></i>Metaal</span>
+      <div class="leg-lijst"><h3>LEGENDA</h3>
+        <span><i style="background:var(--metaal)"></i>Metalen</span>
+        <span><i style="background:var(--nietmetaal)"></i>Niet-metalen</span>
+        <span><i style="background:var(--metalloide)"></i>Metalloïden</span></div>
+      <div class="voorbeeld" aria-hidden="true"><div class="kader"></div>
+        <span class="lab l" style="grid-row:1">relatieve atoommassa</span><span class="v am">12,01</span>
+        <span class="lab r" style="grid-row:2">symbool</span><span class="v sy">C</span>
+        <span class="lab l" style="grid-row:3">atoomnummer</span><span class="v nr">6</span>
+        <span class="lab r" style="grid-row:4">naam</span><span class="v nm">Koolstof</span></div>
+      <div class="voet">(…) = massagetal van de meest stabiele isotoop</div>
     </div>`;
-  s += `<div class="leegvak" style="grid-row:7;grid-column:4"></div><div class="leegvak" style="grid-row:8;grid-column:4"></div>`;
+  s += `<div class="reeks" style="grid-row:7;grid-column:4"><b>57–71</b>Lanthaniden</div><div class="reeks" style="grid-row:8;grid-column:4"><b>89–103</b>Actinoïden</div>`;
   for (let z = 1; z <= SYMBOLEN.length; z++) {
     const [rij, kolom] = positie(z);
     const r = rij === "f1" ? 10 : rij === "f2" ? 11 : rij + 1;
-    s += `<div class="el ${categorie(z)}" style="grid-row:${r};grid-column:${kolom + 1}" title="${naam(z)}, atoommassa ${ATOOMMASSA[z - 1]}"><span class="am">${ATOOMMASSA[z - 1]}</span><span>${SYMBOLEN[z - 1]}</span></div>`;
+    s += `<div class="el ${categorie(z)}" style="grid-row:${r};grid-column:${kolom + 1}" title="${naam(z)}, atoomnummer ${z}, atoommassa ${ATOOMMASSA[z - 1]}"><span class="am">${ATOOMMASSA[z - 1]}</span><span class="sy">${SYMBOLEN[z - 1]}</span><span class="nr">${z}</span><span class="nm">${naam(z)}</span></div>`;
   }
   return s + `</div></div>`;
 }

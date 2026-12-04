@@ -541,5 +541,12 @@ h1, h2, h3 { line-height: 1.2; color: var(--navy-800); }
   .decor.links { left: 12px; }
   .decor.rechts { right: 12px; }
   body[data-thema="atomen"] .decor { opacity: 1; }   /* illustratie (cutout) in plaats van lijntekening */
+  /* kopband: alleen wit achter de inhoud, zodat de tekeningen doorlopen op de lichtblauwe achtergrond */
+  .hero, .hs-banner {
+    --zij: calc((100% - 1160px) / 2);
+    border-bottom: 0;
+    background: linear-gradient(var(--rand), var(--rand)) bottom center / 1160px 1px no-repeat,
+      linear-gradient(90deg, transparent var(--zij), var(--wit) var(--zij), var(--wit) calc(100% - var(--zij)), transparent calc(100% - var(--zij)));
+  }
   .site-footer { position: relative; z-index: 6; }
 }

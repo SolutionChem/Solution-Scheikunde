@@ -1,6 +1,6 @@
 """Hoofdstuk 1 (Atoombouw en periodiek systeem): illustraties als 'cutout' naast de site.
 Links: atoommodel van koolstof-12 (6 protonen, 6 neutronen; schillen K = 2, L = 4) in perspectief.
-Rechts: vallende elementtegels in de stijl van het logo."""
+Rechts: een stukje periodiek systeem (periode 1-3) in de kleuren van §1.3."""
 import math, random, sys
 
 import os
@@ -19,6 +19,9 @@ DEFS = """
   <feColorMatrix values="0 0 0 0 .6  0 0 0 0 .7  0 0 0 0 .95  0 0 0 .28 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
 <filter id="schaduw" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dx="6" dy="14"/>
   <feComponentTransfer><feFuncA type="linear" slope=".38"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="metaal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf1c6"/><stop offset="1" stop-color="#f3d77a"/></linearGradient>
+<linearGradient id="nietmetaal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8bdb5"/><stop offset="1" stop-color="#ec8478"/></linearGradient>
+<linearGradient id="metalloide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0f0"/><stop offset="1" stop-color="#4ea6dc"/></linearGradient>
 <filter id="zacht"><feGaussianBlur stdDeviation="2.2"/></filter>
 <filter id="waas"><feGaussianBlur stdDeviation="1.2"/></filter>
 <filter id="gloeiring" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -90,27 +93,31 @@ def atoom(cx, cy):
     return o
 
 
-# ---------- links: atoom + tegel C ----------
-links = atoom(200, 360)
-links += f'<g transform="translate(205 760) rotate(-7)">{tegel("C", "6", "Koolstof", "12,01", 170)}</g>'
-# kleine deeltjes die wegzweven
-for x, y, r, g in [(70, 120, 7, "elektron"), (330, 190, 5, "elektron"), (60, 560, 9, "proton"), (340, 590, 7, "neutron"), (300, 940, 6, "elektron")]:
+# ---------- links: atoom met de tegel van koolstof ----------
+links = atoom(200, 330)
+links += f'<g transform="translate(200 740) rotate(-6)">{tegel("C", "6", "Koolstof", "12,01", 165)}</g>'
+for x, y, r, g in [(330, 120, 6, "elektron"), (70, 560, 7, "proton")]:
     links += bol(x, y, r, g, 'opacity=".8"')
 
-# ---------- rechts: vallende tegels ----------
-rechts = ""
-tegels = [("H", "1", "Waterstof", "1,008", 95, 285, 120, -14, "waas"),
-          ("He", "2", "Helium", "4,003", 120, 120, 250, 9, "schaduw"),
-          ("Na", "11", "Natrium", "22,99", 150, 255, 470, -10, "schaduw"),
-          ("Ne", "10", "Neon", "20,18", 100, 95, 630, 14, "waas"),
-          ("Ca", "20", "Calcium", "40,08", 175, 225, 830, 6, "schaduw")]
-for sym, nr, naam, massa, s, x, y, rot, filt in tegels:
-    if not s: continue
-    t = tegel(sym, nr, naam, massa, s, "schaduw")
-    if filt == "waas":   # verder weg: kleiner en wat vager
-        t = f'<g filter="url(#zacht)" opacity=".85">{t}</g>'
-    rechts += f'<g transform="translate({x} {y}) rotate({rot})">{t}</g>'
-for x, y, r, g in [(60, 70, 6, "elektron"), (330, 360, 8, "elektron"), (50, 470, 6, "proton"), (320, 700, 7, "neutron"), (70, 950, 9, "elektron")]:
+# ---------- rechts: een stukje periodiek systeem (periode 1-3) ----------
+# kleuren zoals in §1.3: metaal geel, niet-metaal rood, metalloide blauw
+M, N, B = "metaal", "nietmetaal", "metalloide"
+PS = [[("H", 1, N)] + [None] * 6 + [("He", 2, N)],
+      [("Li", 3, M), ("Be", 4, M), ("B", 5, B), ("C", 6, N), ("N", 7, N), ("O", 8, N), ("F", 9, N), ("Ne", 10, N)],
+      [("Na", 11, M), ("Mg", 12, M), ("Al", 13, M), ("Si", 14, B), ("P", 15, N), ("S", 16, N), ("Cl", 17, N), ("Ar", 18, N)]]
+c, gap = 37, 4
+w, h = 8 * c + 7 * gap, 3 * c + 2 * gap
+ps = f'<rect x="{-w / 2 - 12}" y="{-h / 2 - 12}" width="{w + 24}" height="{h + 24}" rx="6" fill="#fff"/>'
+for r, rij in enumerate(PS):
+    for k, el in enumerate(rij):
+        if not el: continue
+        sym, nr, soort = el
+        x, y = -w / 2 + k * (c + gap), -h / 2 + r * (c + gap)
+        ps += f'<rect x="{x}" y="{y}" width="{c}" height="{c}" rx="3" fill="url(#{soort})" stroke="#11264a" stroke-opacity=".25"/>'
+        ps += tekst(x + 4, y + 10, nr, 8, 500, "#11264a", "start")
+        ps += tekst(x + c / 2, y + c * .74, sym, 15, 700, "#11264a")
+rechts = f'<g transform="translate(200 420) rotate(-5)" filter="url(#schaduw)">{ps}</g>'
+for x, y, r, g in [(90, 250, 7, "elektron"), (320, 700, 6, "neutron")]:
     rechts += bol(x, y, r, g, 'opacity=".85"')
 
 open(UIT + "atomen-links.svg", "w").write(svg(400, 1000, links))

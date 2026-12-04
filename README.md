@@ -174,7 +174,7 @@ Elk hoofdstuk in `data.js` heeft daarvoor een `thema`:
 
 De tekeningen staan in `assets/img/thema/` (`<thema>-links.svg` en `<thema>-rechts.svg`) en worden gemaakt met
 `python3 assets/img/thema/maak-themas.py`. Hoofdstuk 1 (`atomen`) heeft al een uitgewerkte illustratie
-(atoommodel van koolstof-12 en vallende elementtegels in de stijl van het logo), gemaakt met `maak-atomen.py`. Een hoofdstuk zonder `thema` krijgt de tekeningen van `home`.
+(atoommodel van koolstof-12 met de tegel van koolstof, en een stukje periodiek systeem), gemaakt met `maak-atomen.py`. Een hoofdstuk zonder `thema` krijgt de tekeningen van `home`.
 
 ## Een nieuw leerjaar toevoegen
 

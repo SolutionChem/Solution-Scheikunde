@@ -13,7 +13,7 @@ window.SOLUTION = {
   /* Versie van de materialen. Verhoog dit (bijv. de datum) als je een animatie of
      simulatie in materialen/ hebt aangepast: browsers laden dan zeker de nieuwe versie
      in plaats van een oude uit hun geheugen (cache). */
-  versie: "2026-12-04a",
+  versie: "2026-12-04b",
 
   /* Soorten materiaal. Je kunt hier zelf soorten aan toevoegen. */
   typen: {
@@ -276,7 +276,7 @@ window.SOLUTION = {
                   id: "spel-reactievergelijking",
                   type: "oefening",
                   titel: "Spel: stel de reactievergelijking op",
-                  tekst: "Bouw zelf het reactieschema, kies de formules en maak de vergelijking kloppend met ▲ en ▼. Vijf reacties per ronde, gekozen uit ruim vijftig.",
+                  tekst: "Bouw zelf het reactieschema, kies de formules en maak de vergelijking kloppend met ▲ en ▼. Vijf reacties per ronde, gekozen uit ruim vijftig. Met een schakelaar telt het spel de atomen voor je.",
                   url: "materialen/3hv/h4/reactievergelijkingen/index.html?tab=spel"
                 }
               ]

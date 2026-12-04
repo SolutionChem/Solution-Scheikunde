@@ -44,7 +44,8 @@ materialen/           Eigen animaties en bestanden, per leerjaar en hoofdstuk
                           extraheren|adsorberen|indampen opent die methode
   3hv/h4/reactievergelijkingen/  Simulatie met spel: van zin via reactieschema naar kloppende reactievergelijking (§4.1);
                           ?tab=stappen|spel opent dat tabblad, &voorbeeld=roest|waterstof|magnesium|natriumchloride|
-                          ammoniak|methaan|waterstofperoxide|propaan opent dat voorbeeld. Reacties voor het spel staan
+                          ammoniak|methaan|waterstofperoxide|propaan opent dat voorbeeld. &tellen=1 zet in het spel "Atomen
+                          automatisch tellen" meteen aan (standaard uit: leerlingen tellen zelf). Reacties voor het spel staan
                           in de lijst REACTIES bovenin het bestand (zin, stoffen met toestand, coëfficiënten, afleiders)
 ```
 

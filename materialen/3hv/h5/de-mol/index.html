@@ -85,12 +85,16 @@
   .pijlen span { padding: 2px 6px; border-radius: 99px; background: #fff; border: 1px solid var(--rand); }
   .pijlen .v { display: none; }
 
+  .onder2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; }
   .vtabel { border-collapse: collapse; font-size: .92rem; width: 100%; }
   .vtabel td, .vtabel th { border: 1px solid var(--rand); padding: 4px 8px; text-align: center; }
   .vtabel th { background: var(--licht); text-align: left; font-weight: 600; font-size: .84rem; color: var(--zacht); }
   .vtabel td { font-weight: 600; color: var(--navy); }
   .vtabel td.nu { background: #fff3e2; }
   .vtabel td.vraag { color: var(--nadruk); }
+  .formules { font-size: .92rem; display: grid; gap: 5px; }
+  .formules div { padding: 4px 8px; border-radius: 6px; background: var(--licht); }
+  .formules b { color: var(--navy); }
 
   /* ---------- tab 2: vergelijken ---------- */
   .balans-vak { background: var(--licht); border-radius: 10px; padding: 6px; }
@@ -110,29 +114,10 @@
 
   /* ---------- tab 3: stap voor stap ---------- */
   .opdracht { margin: 0 0 10px; padding: 10px 14px; border-radius: 8px; background: var(--licht); border-left: 4px solid var(--navy3); font-size: 1.02rem; font-weight: 600; color: var(--navy); }
-  .werkblad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .blok { border: 1px solid var(--rand); border-radius: 10px; padding: 7px 12px; background: #fff; font-size: .9rem; animation: erbij .45s ease-out both; }
-  .blok.breed { grid-column: 1 / -1; }
-  .blok.nu { border: 2px solid var(--nadruk); background: #fffaf2; }
-  .blok h3 { margin: 0 0 6px; font-family: var(--kop); text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; color: var(--zacht); font-weight: 600; }
-  .blok p { margin: 0 0 6px; } .blok p:last-child { margin: 0; }
-  .blok .reken { font-size: 1rem; font-weight: 600; color: var(--navy); }
-  .blok .manieren { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 4px 0 6px; }
-  .blok .manier-kop { font-size: .75rem; font-weight: 600; color: var(--zacht); margin-bottom: 3px; }
-  .antwoord { font-size: 1.05rem; font-weight: 700; color: var(--goed); }
   @keyframes erbij { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .blok { animation: none; } }
   .gg { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
   .gg dt { font-weight: 600; color: var(--zacht); } .gg dd { margin: 0; font-weight: 600; color: var(--navy); }
 
-  .stappen { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; counter-reset: st; }
-  .stappen li { font-size: .86rem; color: var(--zacht); padding: 3px 8px 3px 30px; position: relative; border-radius: 7px; }
-  .stappen li::before { counter-increment: st; content: counter(st); position: absolute; left: 6px; top: 3px; width: 18px; height: 18px;
-                        border-radius: 50%; background: var(--licht2); color: var(--navy2); font-size: .72rem; font-weight: 700; display: grid; place-items: center; }
-  .stappen li.af::before { content: "✓"; background: var(--goed); color: #fff; }
-  .stappen li.nu { background: var(--licht); color: var(--tekst); border-left: 4px solid var(--nadruk); }
-  .stappen li.nu::before { background: var(--nadruk); color: #fff; }
-  .stappen li b { color: var(--navy); }
 
   /* breuk en verhoudingstabel via 1 (zoals in het boek) */
   .breuk { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 2px; line-height: 1.15; }
@@ -171,7 +156,7 @@
     .keten { grid-template-columns: 1fr; }
     .pijlen { flex-direction: row; justify-content: center; }
     .pijlen .h { display: none; } .pijlen .v { display: inline; }
-    .werkblad { grid-template-columns: 1fr; }
+    .onder2 { grid-template-columns: 1fr; }
     .twee { gap: 8px; }
     .stat { padding: 6px 8px; font-size: .82rem; }
   }
@@ -181,7 +166,6 @@
 <nav class="tabs" role="tablist" aria-label="Onderdeel">
   <button role="tab" data-tab="mol" aria-selected="true">Tellen door te wegen</button>
   <button role="tab" data-tab="vergelijk" aria-selected="false">Vergelijken</button>
-  <button role="tab" data-tab="stappen" aria-selected="false">Stap voor stap rekenen</button>
 </nav>
 
 <main class="scherm">
@@ -202,6 +186,16 @@
         <div class="vakje mol"><div class="naam">Chemische hoeveelheid</div><div class="getal" id="m-k-n"></div><div class="eenh">mol</div></div>
         <div class="pijlen"><span class="h" id="m-p1">· M →</span><span class="h" id="m-p2">← : M</span><span class="v" id="m-p3">↓ · M</span><span class="v" id="m-p4">↑ : M</span></div>
         <div class="vakje"><div class="naam">Massa</div><div class="getal" id="m-k-m"></div><div class="eenh">gram</div></div>
+      </div>
+      <div class="onder2">
+        <div>
+          <div class="kopje">Met een formule</div>
+          <div class="formules" id="m-formules"></div>
+        </div>
+        <div>
+          <div class="kopje">Of met een verhoudingstabel</div>
+          <div id="m-tabel"></div>
+        </div>
       </div>
     </div>
     <div class="paneel">
@@ -254,31 +248,6 @@
     </div>
   </section>
 
-  <!-- ===== Tab 3: stap voor stap rekenen ===== -->
-  <section data-paneel="stappen" class="app" hidden>
-    <div class="kaart podium">
-      <p class="opdracht" id="r-opdracht"></p>
-      <div class="werkblad" id="r-werk"></div>
-    </div>
-    <div class="paneel">
-      <div class="kaart kies">
-        <h2>Kies een som</h2>
-        <select id="r-keuze" aria-label="Som"></select>
-        <div class="knoppen">
-          <button class="hoofd" id="r-start">▶ Start</button>
-          <button id="r-opnieuw">↺ Opnieuw</button>
-        </div>
-        <div class="knoppen">
-          <button id="r-terug" aria-label="Vorige stap">◀ Vorige</button>
-          <button id="r-verder" aria-label="Volgende stap">Volgende ▶</button>
-        </div>
-      </div>
-      <div class="kaart uitleg">
-        <h2>Stappenplan</h2>
-        <ol class="stappen" id="r-stappen"></ol>
-      </div>
-    </div>
-  </section>
 </main>
 
 <script>
@@ -288,7 +257,6 @@ const $ = id => document.getElementById(id);
 document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false"));
   document.querySelectorAll("[data-paneel]").forEach(p => p.hidden = p.dataset.paneel !== b.dataset.tab);
-  if (b.dataset.tab !== "stappen") rPauze();
 }));
 
 /* ===================== gegevens =====================
@@ -516,6 +484,15 @@ function mRender(vanInvoer = false) {
   const pijl = (id, tekst, nu) => { $(id).textContent = tekst; $(id).classList.toggle("nu", nu); };
   pijl("m-p1", `· ${Mt} →`, vanMol); pijl("m-p3", `↓ · ${Mt}`, vanMol);
   pijl("m-p2", `← : ${Mt}`, !vanMol); pijl("m-p4", `↑ : ${Mt}`, !vanMol);
+  const rijen = ["Chemische hoeveelheid (mol)", "Massa (gram)"], kol1 = ["1", Mt];
+  const nT = sig(n), NT = n ? wet(N) : "0";
+  $("m-tabel").innerHTML = vanMol
+    ? via1(rijen, kol1, 0, nT) + `<p class="reken">${via1Formule(`m(${toon(f)})`, kol1, 0, nT, mT + " g")}</p>`
+    : via1(rijen, kol1, 1, mT) + `<p class="reken">${via1Formule(`n(${toon(f)})`, kol1, 1, mT, nT + " mol")}</p>`;
+  $("m-formules").innerHTML = `<div>${Mregel(f)}</div>` +
+    (vanMol ? `<div class="reken">m = n · M = ${nT} · ${Mt} = <b>${mT} g</b></div>`
+      : `<div class="reken">n = ${breuk("m", "M")} = ${breuk(mT, Mt)} = <b>${nT} mol</b></div>`) +
+    `<div>N = n · N<sub>A</sub> = ${nT} · 6,02·10²³ = <b>${NT}</b> ${w}</div>`;
   const ms = soort(f), som = molMassa(f).som;
   const deeltjeMassa = ms === "atoom" ? `De atoommassa van ${naamVan(f)} is ${Mt}`
     : `De ${massaWoord(f)} van ${toon(f)} is ${som} = ${Mt}`;
@@ -598,130 +575,9 @@ $("b-mol").addEventListener("click", () => { b.wijze = "mol"; bHoeveelInstellen(
 $("b-gram").addEventListener("click", () => { b.wijze = "gram"; bHoeveelInstellen(); bRender(); });
 $("b-hoeveel").addEventListener("input", e => { b[b.wijze] = +e.target.value; bRender(); });
 
-/* ===================== Tab 3: stap voor stap rekenen =====================
-   Elke som: stof, wat je weet (g, mol of deeltjes) en wat je moet uitrekenen.
-   Per omzetting zie je de verhoudingstabel en de formule naast elkaar: twee manieren, hetzelfde antwoord. */
-const SOMMEN = [
-  { id: "water", titel: "Van gram naar mol: water", f: "H2O", van: "g", waarde: 36.0, naar: "mol",
-    vraag: "Hoeveel mol is 36,0 g water?" },
-  { id: "koolstofdioxide", titel: "Van mol naar gram: koolstofdioxide", f: "CO2", van: "mol", waarde: 0.250, naar: "g",
-    vraag: "Hoeveel gram is 0,250 mol koolstofdioxide?" },
-  { id: "zuurstof", titel: "Van mol naar moleculen: zuurstof", f: "O2", van: "mol", waarde: 2.50, naar: "N",
-    vraag: "Hoeveel moleculen zitten er in 2,50 mol zuurstof?" },
-  { id: "keukenzout", titel: "Van gram naar mol: keukenzout", f: "NaCl", van: "g", waarde: 5.00, naar: "mol",
-    vraag: "Je strooit 5,00 g keukenzout (natriumchloride) over je eten. Hoeveel mol natriumchloride is dat?" },
-  { id: "glucose", titel: "Van gram naar moleculen: glucose", f: "C6H12O6", van: "g", waarde: 10.0, naar: "N",
-    vraag: "Een snoepje bevat 10,0 g glucose. Hoeveel moleculen glucose zijn dat?" },
-  { id: "ijzer", titel: "Van atomen naar gram: ijzer", f: "Fe", van: "N", waarde: 1.20e24, naar: "g",
-    vraag: "Een spijker bevat 1,20·10²⁴ ijzeratomen. Hoeveel gram ijzer is dat?" }
-];
-const EENHEID = { g: "g", mol: "mol" };
-const grootheid = (soortW, f) => ({ g: "massa", mol: "chemische hoeveelheid", N: "aantal " + deeltjeWoord(f) })[soortW];
-const SYMBOOL = { g: "m", mol: "n", N: "N" };
-const waardeTekst = (soortW, x, f) => soortW === "N" ? `${wet(x)} ${deeltjeWoord(f)}` : `${sig(x)} ${EENHEID[soortW]}`;
-
-function maakSom(S) {
-  const f = S.f, { M, tekst: Mt } = molMassa(f), naam = naamVan(f), w = deeltjeWoord(f);
-  const getal = (s, v) => s === "N" ? wet(v) : sig(v);
-  const eenh = s => s === "N" ? w : EENHEID[s];
-  const symb = s => `${SYMBOOL[s]}(${toon(f)})`;
-  const hoofd = t => t[0].toUpperCase() + t.slice(1);
-  const stappen = [];
-  stappen.push({ titel: "Gegeven en gevraagd", kort: `${symb(S.van)} = ${waardeTekst(S.van, S.waarde, f)}`, blok: {
-    breed: true, kop: "Gegeven en gevraagd",
-    html: `<dl class="gg"><dt>Gegeven</dt><dd>${hoofd(grootheid(S.van, f))} ${naam}: ${symb(S.van)} = ${waardeTekst(S.van, S.waarde, f)}</dd>
-      <dt>Gevraagd</dt><dd>${hoofd(grootheid(S.naar, f))} ${naam}: ${symb(S.naar)} = ? ${eenh(S.naar)}</dd></dl>` } });
-  // de omzettingen: altijd via mol
-  const ketting = S.van === "mol" ? [["mol", S.naar]] : S.naar === "mol" ? [[S.van, "mol"]] : [[S.van, "mol"], ["mol", S.naar]];
-  let x = S.waarde;
-  ketting.forEach(([van, naar]) => {
-    const metM = van === "g" || naar === "g";
-    const factor = metM ? Mt : "6,02·10²³", fSym = metM ? "M" : "N<sub>A</sub>";
-    // rekenen met het afgeronde tussenantwoord, zoals een leerling dat ook doet
-    const y = sigGetal(van === "mol" ? x * (metM ? M : NA) : x / (metM ? M : NA));
-    const formule = van === "mol"
-      ? `${symb(naar)} = n · ${fSym} = ${getal("mol", x)} · ${factor} = <b>${getal(naar, y)} ${eenh(naar)}</b>`
-      : `${symb("mol")} = ${breuk(SYMBOOL[van], fSym)} = ${breuk(getal(van, x), factor)} = <b>${getal("mol", y)} mol</b>`;
-    const bekend = van === "mol" ? 0 : 1, kol1 = ["1", factor];
-    const rijen = ["Chemische hoeveelheid (mol)", metM ? "Massa (gram)" : `Aantal ${w}`];
-    const titel = { g: "gram", mol: "mol", N: w };
-    stappen.push({ titel: `Van ${titel[van]} naar ${titel[naar]}`, kort: `${getal(naar, y)} ${eenh(naar)}`, blok: {
-      kop: `Van ${titel[van]} naar ${titel[naar]}`,
-      html: `${metM ? `<p class="reken">${Mregel(f)}</p>` : `<p>1 mol = 6,02·10²³ ${w} (het getal van Avogadro, N<sub>A</sub>).</p>`}
-        <p class="reken">${formule}</p><p class="of">Of met een verhoudingstabel:</p>${via1(rijen, kol1, bekend, getal(van, x))}
-        <p class="reken">${via1Formule(symb(naar), kol1, bekend, getal(van, x), `${getal(naar, y)} ${eenh(naar)}`)}</p>` } });
-    x = y;
-  });
-  const schatting = {
-    g: `Is het antwoord logisch? ${S.waarde < 1 ? "Minder" : "Meer"} dan 1 mol, dus ${S.waarde < 1 ? "minder" : "meer"} dan ${Mt} g (de massa van 1 mol). ✓`,
-    mol: `Is het antwoord logisch? ${sig(S.waarde)} g is ${S.waarde > M ? "meer" : "minder"} dan de massa van 1 mol (${Mt} g), dus ${S.waarde > M ? "meer" : "minder"} dan 1 mol. ✓`,
-    N: `Is het antwoord logisch? Zo'n groot getal is normaal: deeltjes zijn heel klein, dus in een paar gram zitten er al ontzettend veel.`
-  }[S.naar];
-  const antw = waardeTekst(S.naar, x, f);
-  stappen.push({ titel: "Antwoord", kort: antw, blok: {
-    kop: "Antwoord", breed: ketting.length === 2,
-    html: `<p class="antwoord">${hoofd(grootheid(S.naar, f))} ${naam}: ${symb(S.naar)} = ${antw}</p><p>${schatting}</p>` } });
-  return stappen;
-}
-
-const rs = { S: null, stappen: [], i: 0, speelt: false, t: 0, laatst: 0 };
-function rKies(id) {
-  rs.S = SOMMEN.find(s => s.id === id) || SOMMEN[0];
-  rs.stappen = maakSom(rs.S); rs.i = 0; rs.t = 0; rs.speelt = false;
-  rRender(true);
-}
-function rRender(alles) {
-  $("r-opdracht").textContent = rs.S.vraag;
-  const werk = $("r-werk");
-  // het werkblad vult zich aan: eerdere stappen blijven staan
-  const blokken = rs.stappen.slice(0, rs.i + 1).map((s, k) => `<div class="blok${s.blok.breed ? " breed" : ""}${k === rs.i ? " nu" : ""}" data-k="${k}"><h3>${s.blok.kop}</h3>${s.blok.html}</div>`);
-  if (alles || werk.children.length > blokken.length) werk.innerHTML = blokken.join("");
-  else {
-    [...werk.children].forEach((c, k) => c.classList.toggle("nu", k === rs.i));
-    for (let k = werk.children.length; k < blokken.length; k++) werk.insertAdjacentHTML("beforeend", blokken[k]);
-  }
-  $("r-stappen").innerHTML = rs.stappen.map((s, k) => `<li class="${k < rs.i ? "af" : k === rs.i ? "nu" : ""}"><b>${s.titel}</b>${k < rs.i ? " · " + s.kort : ""}</li>`).join("");
-  rKnoppen();
-}
-function rKnoppen() {
-  $("r-terug").disabled = rs.i === 0;
-  $("r-verder").disabled = rs.i >= rs.stappen.length - 1;
-  $("r-start").textContent = rs.speelt ? "⏸ Pauzeer" : rs.i === 0 || rs.i >= rs.stappen.length - 1 ? "▶ Start" : "▶ Verder";
-}
-// leestijd: ± 6 seconden per 40 woorden, minimaal 6 seconden
-const leestijd = s => Math.max(6, s.blok.html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length * .16);
-function rGa(i) {
-  const terug = i < rs.i;
-  rs.i = Math.max(0, Math.min(rs.stappen.length - 1, i)); rs.t = 0;
-  if (rs.i >= rs.stappen.length - 1) rs.speelt = false;
-  rRender(terug);
-}
-function rPauze() { rs.speelt = false; if (rs.S) rKnoppen(); }
-function rStap(nu) {
-  if (!rs.speelt) return;
-  const dt = Math.max(0, Math.min(.05, (nu - rs.laatst) / 1000));
-  rs.laatst = nu; rs.t += dt;
-  if (rs.t >= leestijd(rs.stappen[rs.i])) rGa(rs.i + 1);
-  if (rs.speelt) requestAnimationFrame(rStap);
-}
-$("r-start").addEventListener("click", () => {
-  if (rs.speelt) return rPauze();
-  if (rs.i >= rs.stappen.length - 1) rGa(0);
-  if (rs.i === 0) rGa(1);   // Start: meteen de eerste stap, daarna met leestijd
-  rs.speelt = rs.i < rs.stappen.length - 1; rs.laatst = performance.now(); rKnoppen();
-  requestAnimationFrame(rStap);
-});
-$("r-verder").addEventListener("click", () => rGa(rs.i + 1));
-$("r-terug").addEventListener("click", () => rGa(rs.i - 1));
-$("r-opnieuw").addEventListener("click", () => { rs.speelt = false; rGa(0); });
-const rKeuze = $("r-keuze");
-rKeuze.innerHTML = SOMMEN.map(s => `<option value="${s.id}">${s.titel}</option>`).join("");
-rKeuze.addEventListener("change", () => rKies(rKeuze.value));
-
 /* ===================== start ===================== */
 mStof.value = m.f; $("m-n").value = m.n; mRender();
 $("b-stof-l").value = b.l; $("b-stof-r").value = b.r; bHoeveelInstellen(); bRender();
-rKies(params.get("som") || SOMMEN[0].id); rKeuze.value = rs.S.id;
 document.querySelector(`.tabs button[data-tab="${params.get("tab")}"]`)?.click();
 </script>
 </body>

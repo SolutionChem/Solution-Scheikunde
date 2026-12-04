@@ -171,7 +171,16 @@
   .legenda i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 2px solid; vertical-align: -2px; margin-right: 4px; }
 
   /* schakelaar */
-  .ps-kaart { margin-top: 12px; }
+  .ps-pop { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(96vw, 860px); max-height: calc(100vh - 20px);
+    overflow: auto; resize: horizontal; z-index: 50; background: #fff; border-radius: 12px; border: 1px solid var(--rand);
+    box-shadow: 0 12px 40px rgba(11,26,51,.35); padding: 6px 12px 10px; }
+  .ps-pop[hidden] { display: none; }
+  .ps-balk { display: flex; align-items: center; gap: 10px; cursor: move; touch-action: none; user-select: none; margin: 0 -12px 6px; padding: 0 8px 6px 12px; border-bottom: 1px solid var(--rand); }
+  .ps-balk h2 { margin: 0; flex: 1; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--zacht); font-weight: 600; }
+  .sleep-tip { font-size: .75rem; color: var(--zacht); }
+  .ps-sluit { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--rand); background: #fff; font-size: 1rem; font-weight: 700; color: var(--navy); cursor: pointer; }
+  .ps-sluit:hover { background: var(--licht); }
+  @media (max-width: 760px) { .sleep-tip { display: none; } }
   /* periodiek systeem zoals de poster van de methode: atoommassa, symbool, atoomnummer en naam per element */
   .pse-scroll { overflow-x: auto; }
   .veeg { display: none; margin: -4px 0 6px; font-size: .8rem; color: var(--zacht); }
@@ -215,8 +224,12 @@
   .pse-lijnen circle, .pse-lijnen .punt { fill: #a08a3c; stroke: none; }
   .pse .voet { grid-column: 1 / -1; font-size: .95cqw; color: var(--zacht); }
   /* stap 2 in het spel: de leerling onderstreept zelf */
+  /* stap 1 links in het vak, zodat de vergelijking in het midden blijft en er geen hoogte bij komt */
+  #s-vgl { position: relative; }
+  .stap1 { position: absolute; left: 12px; top: 8px; margin: 0; font-size: .78rem; color: var(--zacht); max-width: 9.5em; line-height: 1.25; }
+  .stap1 b, .stap2 > b { color: var(--navy); font-family: var(--kop); letter-spacing: .06em; text-transform: uppercase; font-weight: 600; font-size: .78rem; }
+  @media (max-width: 760px) { .stap1 { position: static; text-align: center; max-width: none; } }
   .stap2 { text-align: center; font-size: .84rem; color: var(--zacht); margin: 3px 0 0; line-height: 1.9; }
-  .stap2 > b { color: var(--navy); font-family: var(--kop); letter-spacing: .06em; text-transform: uppercase; font-weight: 600; font-size: .78rem; }
   .stof-knop { font: inherit; font-weight: 700; color: var(--navy); background: #fff; border: 1px dashed #9fb3cc; border-radius: 6px; padding: 0 5px; cursor: pointer; text-decoration: underline 3px transparent; text-underline-offset: 5px; }
   .stof-knop:hover:not(:disabled) { border-color: var(--navy3); }
   .stof-knop:disabled { cursor: default; border-color: transparent; background: transparent; }
@@ -385,9 +398,14 @@
           </div>
         </div>
       </div>
-      <div class="kaart ps-kaart" id="s-ps-kaart" hidden>
-        <h2>Periodiek systeem der elementen</h2>
-        <p class="klein veeg">Veeg opzij om het hele periodiek systeem te zien.</p>
+      <!-- periodiek systeem als los venster: verschuifbaar, en weg te klikken -->
+      <div class="ps-pop" id="s-ps-kaart" role="dialog" aria-label="Periodiek systeem der elementen" hidden>
+        <div class="ps-balk" id="s-ps-balk">
+          <h2>Periodiek systeem der elementen</h2>
+          <span class="sleep-tip">sleep hier om het venster te verplaatsen</span>
+          <button type="button" class="ps-sluit" id="s-ps-sluit" aria-label="Sluit het periodiek systeem">✕</button>
+        </div>
+        <p class="veeg">Veeg opzij om het hele periodiek systeem te zien.</p>
         <div class="pse-scroll" id="s-ps"></div>
       </div>
     </div>
@@ -692,11 +710,9 @@ const sp = { ronde: [], i: 0, punten: [], gehad: new Set(), mGegeven: params.get
 let q = null;
 const CATS = ["product", "beginstof", "nodig"];
 const MASSA_KEUZE = [5, 8, 10, 12, 15, 16, 20, 24, 25, 30, 32, 40, 45, 48, 50, 60, 64, 75, 80, 100];
-$("s-zo").innerHTML = `<li>Stap 2: kies <b>Gegeven</b> of <b>Gevraagd</b> en tik op de stof in de reactievergelijking. De namen bij de vakjes passen zich aan.</li>
-  <li>Typ in elk vakje een getal. Een komma of een punt mag allebei.</li>
-  <li>Molaire massa: tel de atoommassa's op. Let op de index.</li>
-  <li>Van gram naar mol: n = ${breuk("m", "M")}. Van mol naar gram: m = n · M.</li>
-  <li>De coëfficiënten geven de verhouding in <b>mol</b>, niet in gram.</li>`;
+$("s-zo").innerHTML = `<li>Molaire massa: tel de atoommassa's op. Let op de index.</li>
+  <li>Gram → mol: n = ${breuk("m", "M")}. Mol → gram: m = n · M.</li>
+  <li>Coëfficiënten geven een verhouding in <b>mol</b>, niet in gram.</li>`;
 
 function spelScherm(welk) {
   $("s-startscherm").hidden = welk !== "start";
@@ -761,7 +777,7 @@ function kiesHTML() {
   };
   const kant = x => termen(R).filter(t => t.kant === x).map(term).join(" + ");
   const knop = rol => `<button type="button" class="rol-knop ${rol}${q.modus === rol && !q.klaar ? " aan" : ""} ${q.status.kies?.[rol] || ""}" data-rol="${rol}" aria-pressed="${q.modus === rol}"${uit}>${rol === "gegeven" ? "Gegeven" : "Gevraagd"}: <b>${keus[rol] ? toon(keus[rol]) : "?"}</b></button>`;
-  $("s-vgl").innerHTML = `<div class="vgl">${kant("l")} → ${kant("r")}</div>${namenHTML(R)}
+  $("s-vgl").innerHTML = `<p class="stap1"><b>Stap 1</b> · Kloppende reactievergelijking</p><div class="vgl">${kant("l")} → ${kant("r")}</div>${namenHTML(R)}
     <p class="stap2"><b>Stap 2</b> · Onderstreep: kies ${knop("gegeven")} of ${knop("gevraagd")} en tik op de stof.</p>`;
 }
 function zetLabels() {
@@ -1049,14 +1065,35 @@ function tekenLijnen() {
     <path d="M${ac.l + 3} ${ac.m} H${x2} V${Ac.m} H${Ac.l - pijl}"/><circle cx="${ac.l + 3}" cy="${ac.m}" r="2.2"/>${kop(Ac.l, Ac.m)}`;
 }
 if (window.ResizeObserver) new ResizeObserver(tekenLijnen).observe($("s-ps"));
-const psKaart = document.getElementById("s-ps-kaart");
-document.getElementById("s-ps-aan").addEventListener("change", e => {
-  psKaart.hidden = !e.target.checked;
-  if (!e.target.checked) return;
-  if (!psKaart.dataset.klaar) { document.getElementById("s-ps").innerHTML = pseHTML(); psKaart.dataset.klaar = "1"; }
+// het periodiek systeem verschijnt als los venster boven het spel; de schakelaar en het kruisje lopen gelijk
+const psKaart = $("s-ps-kaart"), psAan = $("s-ps-aan");
+function toonPS(aan) {
+  psAan.checked = aan; psKaart.hidden = !aan;
+  if (!aan) return;
+  if (!psKaart.dataset.klaar) { $("s-ps").innerHTML = pseHTML(); psKaart.dataset.klaar = "1"; }
   tekenLijnen();
-  psKaart.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+}
+psAan.addEventListener("change", () => toonPS(psAan.checked));
+$("s-ps-sluit").addEventListener("click", () => { toonPS(false); psAan.focus(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !psKaart.hidden) toonPS(false); });
+$("s-stop").addEventListener("click", () => toonPS(false));
+// verslepen aan de titelbalk (muis en touch), binnen het venster van de browser
+let psSleep = null;
+$("s-ps-balk").addEventListener("pointerdown", e => {
+  if (e.target.closest("button")) return;
+  const r = psKaart.getBoundingClientRect();
+  psSleep = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+  $("s-ps-balk").setPointerCapture(e.pointerId);
 });
+$("s-ps-balk").addEventListener("pointermove", e => {
+  if (!psSleep) return;
+  const w = psKaart.offsetWidth, h = psKaart.offsetHeight;
+  const x = Math.max(0, Math.min(innerWidth - w, e.clientX - psSleep.dx)), y = Math.max(0, Math.min(innerHeight - Math.min(h, 60), e.clientY - psSleep.dy));
+  Object.assign(psKaart.style, { left: x + "px", top: y + "px", bottom: "auto", transform: "none" });
+});
+const psLos = () => { psSleep = null; };
+$("s-ps-balk").addEventListener("pointerup", psLos);
+$("s-ps-balk").addEventListener("pointercancel", psLos);
 /* ===================== controle van de gegevens (alleen in de console) ===================== */
 REACTIES.forEach(R => {
   const tel = {};

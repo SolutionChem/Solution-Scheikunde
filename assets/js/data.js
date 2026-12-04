@@ -13,7 +13,7 @@ window.SOLUTION = {
   /* Versie van de materialen. Verhoog dit (bijv. de datum) als je een animatie of
      simulatie in materialen/ hebt aangepast: browsers laden dan zeker de nieuwe versie
      in plaats van een oude uit hun geheugen (cache). */
-  versie: "2026-12-04l",
+  versie: "2026-12-04m",
 
   /* Soorten materiaal. Je kunt hier zelf soorten aan toevoegen. */
   typen: {
@@ -305,19 +305,13 @@ window.SOLUTION = {
                 {
                   id: "tellen-door-te-wegen",
                   titel: "Tellen door te wegen",
-                  tekst: "Kies een stof en het aantal mol, of typ een massa. Je ziet de massa op de weegschaal en het aantal deeltjes: van deeltjes naar mol naar gram."
+                  tekst: "Kies een stof en het aantal mol, of typ een massa. Je ziet de massa op de weegschaal, het aantal deeltjes en de formule en verhoudingstabel die erbij horen."
                 },
                 {
                   id: "mol-vergelijken",
                   titel: "Vergelijken",
                   tekst: "Twee stoffen op een balans: evenveel mol is niet evenveel gram, en evenveel gram is niet evenveel deeltjes.",
                   url: "materialen/3hv/h5/de-mol/index.html?tab=vergelijk"
-                },
-                {
-                  id: "mol-stap-voor-stap",
-                  titel: "Stap voor stap rekenen",
-                  tekst: "Voorbeeldsommen van gram naar mol, van mol naar gram en naar het aantal deeltjes, met een verhoudingstabel en met een formule.",
-                  url: "materialen/3hv/h5/de-mol/index.html?tab=stappen"
                 }
               ]
             },

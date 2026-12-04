@@ -466,6 +466,13 @@ function vul(ouder, D, gebied, afst, kies) {
   }
 }
 
+/* laat de deeltjes vooraf (onzichtbaar) tot rust komen, zodat ze bij het openen al op hun plek liggen
+   en niet eerst naar beneden vallen; zw moet al gezet zijn */
+function opRust(D, S, vak, stappen = 240) {
+  for (let i = 0; i < stappen; i++) fysica(D, S, vak, 1 / 60, { ruis: 0 });
+  for (const p of D) { p.vx = p.vy = 0; zet(p); }
+}
+
 /* ---------- tekening: macro links, micro rechts ---------- */
 const MK = { x0: 470, y0: 50, x1: 880, y1: 530 };      // micro-kader
 function nieuweTekening() { tek.innerHTML = ""; return maak("g", {}, tek); }
@@ -774,6 +781,8 @@ const mDestilleren = {
     label(M.boven, 480, this.K1.y0 + 22, "kolf: de wijn verdampt", "start", "lab-m");
     label(M.boven, 870, this.K1.y0 + 22, "damp", "end", "lab-m");
     label(this.M2.boven, 480, this.K2.y0 + 22, "erlenmeyer: de damp condenseert", "start", "lab-m");
+    for (const p of this.D) p.zw = 320;
+    opRust(this.D, this.S, this.K1);
   },
   stap(dt) {
     const t = this.t, aan = t > 0;
@@ -822,8 +831,9 @@ const mExtraheren = {
     this.thee = maak("rect", { x: 112, y: 232, width: 186, height: 244, fill: "#9c5a1c", opacity: 0 }, g);
     this.wolk = maak("circle", { cx: 178, cy: 300, fill: "#9c5a1c", opacity: 0, "clip-path": "url(#mok)" }, g);
     maak("path", { d: "M110,210 L110,466 Q110,480 124,480 L286,480 Q300,480 300,466 L300,210", fill: "none", stroke: "#2c5687", "stroke-width": 4 }, g);
-    maak("path", { d: "M178,262 L190,196 L232,196 L232,230", fill: "none", stroke: "#8796a6", "stroke-width": 1.5 }, g);
-    maak("rect", { x: 220, y: 226, width: 26, height: 22, fill: "#f6c94c", stroke: "#a88d2c" }, g);
+    // touwtje over de rand van de mok; het labeltje hangt buiten de mok (niet in het water)
+    maak("path", { d: "M178,262 Q186,200 262,192 Q302,190 306,206 L315,226", fill: "none", stroke: "#8796a6", "stroke-width": 1.5 }, g);
+    maak("rect", { x: 305, y: 226, width: 22, height: 20, rx: 2, fill: "#f6c94c", stroke: "#a88d2c" }, g);
     maak("rect", { x: 150, y: 262, width: 56, height: 72, rx: 4, fill: "#efe6cf", stroke: "#b4aa90", "stroke-width": 2 }, g);
     for (let i = 0; i < 12; i++) maak("circle", { cx: 160 + (i % 4) * 12, cy: 300 + Math.floor(i / 4) * 10, r: 4, fill: "#5f9440" }, g);
     this.damp = [0, 1, 2].map(k => maak("path", { d: `M${150 + k * 45},195 q-10,-20 0,-40 q10,-20 0,-40`, fill: "none", stroke: "#b8c4d4", "stroke-width": 3, "stroke-linecap": "round", opacity: .5 }, g));
@@ -1043,6 +1053,8 @@ const mIndampen = {
     label(M.boven, 480, 76, "lucht", "start", "lab-m");
     label(M.boven, 870, MK.y1 - 14, "bodem van de schaal", "end", "lab-m");
     this.rooster = false;
+    for (const p of this.D) p.zw = 320;
+    opRust(this.D, this.S, { x0: MK.x0, y0: MK.y0 - 60, x1: MK.x1, y1: MK.y1 - 6 });
   },
   stap(dt) {
     const t = this.t, aan = t > 0;

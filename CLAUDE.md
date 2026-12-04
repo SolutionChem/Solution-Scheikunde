@@ -43,6 +43,7 @@ materialen/<jaar>/h<nr>/<naam>/index.html   eigen animaties en bestanden
 - Eén zelfstandig HTML-bestand per animatie (CSS/JS inline), zonder externe afhankelijkheden waar mogelijk. Voorbeeld en referentie: `materialen/3hv/h1/atoommodel/index.html`.
 - Sluit aan bij de huisstijl (zelfde kleuren, elementtegel-stijl, Inter).
 - Moet werken in een iframe, op mobiel (touch, smal scherm) en in volledig scherm.
+- Knop **Volledig scherm**: kopieer het blok `Volledig scherm: knop rechts in de blauwe balk` (onderaan elk materiaal) ongewijzigd naar een nieuw materiaal en zet het als laatste vóór `</body>` (na de scripts die `.tabs button` koppelen). De viewer (`materiaal.html`) heeft alleen een knop Terug.
 - Respecteer `prefers-reduced-motion` (start dan gepauzeerd) en geef altijd een pauzeknop.
 - **Zonder scrollen op desktop:** elk onderdeel van een simulatie past op ± 1280 × 800 px, en in de viewer in een venster van ± 700 px hoog. Kan een simulatie veel, maak dan onderdelen met knoppen (tabbladen) in plaats van één lange pagina. Op mobiel mag je scrollen.
 - Animatielus: begrens de tijdstap met `dt = Math.max(0, Math.min(.05, (nu - laatst) / 1000))`. Het eerste beeld kan vóór `laatst` liggen; een negatieve `dt` geeft ongeldige (NaN) posities.

@@ -540,5 +540,6 @@ h1, h2, h3 { line-height: 1.2; color: var(--navy-800); }
   }
   .decor.links { left: 12px; }
   .decor.rechts { right: 12px; }
+  body[data-thema="atomen"] .decor { opacity: 1; }   /* illustratie (cutout) in plaats van lijntekening */
   .site-footer { position: relative; z-index: 6; }
 }

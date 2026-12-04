@@ -252,6 +252,8 @@ THEMAS["home"] = (
 
 os.makedirs(UIT, exist_ok=True)
 for naam, (links, rechts) in THEMAS.items():
+    if naam in ("atomen",):   # al als illustratie (cutout): zie maak-atomen.py
+        continue
     for kant, items in (("links", links), ("rechts", rechts)):
         open(f"{UIT}{naam}-{kant}.svg", "w").write(svg("".join(items)))
 print("klaar:", sorted(os.listdir(UIT)))

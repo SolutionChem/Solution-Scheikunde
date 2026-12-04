@@ -209,6 +209,10 @@
   .pse .voorbeeld .lab.r::after { display: none; }
   .pse .voorbeeld .lab.l { grid-column: 1; justify-content: flex-end; }
   .pse .voorbeeld .lab.r { grid-column: 3; }
+  .pse { position: relative; }
+  .pse-lijnen { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .pse-lijnen path { fill: none; stroke: #a08a3c; stroke-width: 1.6; stroke-dasharray: 4 3; }
+  .pse-lijnen circle, .pse-lijnen .punt { fill: #a08a3c; stroke: none; }
   .pse .voet { grid-column: 1 / -1; font-size: .95cqw; color: var(--zacht); }
   /* stap 2 in het spel: de leerling onderstreept zelf */
   .stap2 { text-align: center; font-size: .84rem; color: var(--zacht); margin: 3px 0 0; line-height: 1.9; }
@@ -1022,20 +1026,35 @@ function pseHTML() {
         <span class="lab r" style="grid-row:4">naam</span><span class="v nm">Koolstof</span></div>
       <div class="voet">(…) = massagetal van de meest stabiele isotoop</div>
     </div>`;
-  s += `<div class="reeks" style="grid-row:7;grid-column:4"><b>57–71</b>Lanthaniden</div><div class="reeks" style="grid-row:8;grid-column:4"><b>89–103</b>Actinoïden</div>`;
+  s += `<div class="reeks" id="pse-la" style="grid-row:7;grid-column:4"><b>57–71</b>Lanthaniden</div><div class="reeks" id="pse-ac" style="grid-row:8;grid-column:4"><b>89–103</b>Actinoïden</div>`;
+  s += `<svg class="pse-lijnen" aria-hidden="true"></svg>`;
   for (let z = 1; z <= SYMBOLEN.length; z++) {
     const [rij, kolom] = positie(z);
-    const r = rij === "f1" ? 10 : rij === "f2" ? 11 : rij + 1;
-    s += `<div class="el ${categorie(z)}" style="grid-row:${r};grid-column:${kolom + 1}" title="${naam(z)}, atoomnummer ${z}, atoommassa ${ATOOMMASSA[z - 1]}"><span class="am">${ATOOMMASSA[z - 1]}</span><span class="sy">${SYMBOLEN[z - 1]}</span><span class="nr">${z}</span><span class="nm">${naam(z)}</span></div>`;
+    const f = rij === "f1" || rij === "f2", r = rij === "f1" ? 10 : rij === "f2" ? 11 : rij + 1;
+    s += `<div class="el ${categorie(z)}" id="pse-${z}" style="grid-row:${r};grid-column:${kolom + (f ? 2 : 1)}" title="${naam(z)}, atoomnummer ${z}, atoommassa ${ATOOMMASSA[z - 1]}"><span class="am">${ATOOMMASSA[z - 1]}</span><span class="sy">${SYMBOLEN[z - 1]}</span><span class="nr">${z}</span><span class="nm">${naam(z)}</span></div>`;
   }
   return s + `</div></div>`;
 }
 
+// stippellijnen van 57–71 naar de lanthaniden en van 89–103 naar de actinoïden (zoals op de poster)
+function tekenLijnen() {
+  const pse = document.querySelector("#s-ps .pse"), svg = pse && pse.querySelector(".pse-lijnen");
+  if (!svg || !pse.offsetWidth) return;
+  const o = pse.getBoundingClientRect(), b = id => { const r = $(id).getBoundingClientRect(); return { l: r.left - o.left, r: r.right - o.left, m: (r.top + r.bottom) / 2 - o.top }; };
+  const la = b("pse-la"), ac = b("pse-ac"), La = b("pse-57"), Ac = b("pse-89"), pijl = 5;
+  const x1 = (la.r + La.l) / 2, x2 = ac.l - (La.l - la.r) / 2;   // midden in de tussenruimte tussen de kolommen
+  const kop = (x, y) => `<path class="punt" d="M${x} ${y} l${-pijl} ${-pijl * .7} v${pijl * 1.4} z"/>`;
+  svg.setAttribute("viewBox", `0 0 ${o.width} ${o.height}`);
+  svg.innerHTML = `<path d="M${la.r - 3} ${la.m} H${x1} V${La.m} H${La.l - pijl}"/><circle cx="${la.r - 3}" cy="${la.m}" r="2.2"/>${kop(La.l, La.m)}
+    <path d="M${ac.l + 3} ${ac.m} H${x2} V${Ac.m} H${Ac.l - pijl}"/><circle cx="${ac.l + 3}" cy="${ac.m}" r="2.2"/>${kop(Ac.l, Ac.m)}`;
+}
+if (window.ResizeObserver) new ResizeObserver(tekenLijnen).observe($("s-ps"));
 const psKaart = document.getElementById("s-ps-kaart");
 document.getElementById("s-ps-aan").addEventListener("change", e => {
   psKaart.hidden = !e.target.checked;
   if (!e.target.checked) return;
   if (!psKaart.dataset.klaar) { document.getElementById("s-ps").innerHTML = pseHTML(); psKaart.dataset.klaar = "1"; }
+  tekenLijnen();
   psKaart.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
 });
 /* ===================== controle van de gegevens (alleen in de console) ===================== */

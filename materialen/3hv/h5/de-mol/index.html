@@ -85,16 +85,12 @@
   .pijlen span { padding: 2px 6px; border-radius: 99px; background: #fff; border: 1px solid var(--rand); }
   .pijlen .v { display: none; }
 
-  .onder2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; }
   .vtabel { border-collapse: collapse; font-size: .92rem; width: 100%; }
   .vtabel td, .vtabel th { border: 1px solid var(--rand); padding: 4px 8px; text-align: center; }
   .vtabel th { background: var(--licht); text-align: left; font-weight: 600; font-size: .84rem; color: var(--zacht); }
   .vtabel td { font-weight: 600; color: var(--navy); }
   .vtabel td.nu { background: #fff3e2; }
   .vtabel td.vraag { color: var(--nadruk); }
-  .formules { font-size: .92rem; display: grid; gap: 5px; }
-  .formules div { padding: 4px 8px; border-radius: 6px; background: var(--licht); }
-  .formules b { color: var(--navy); }
 
   /* ---------- tab 2: vergelijken ---------- */
   .balans-vak { background: var(--licht); border-radius: 10px; padding: 6px; }
@@ -175,7 +171,7 @@
     .keten { grid-template-columns: 1fr; }
     .pijlen { flex-direction: row; justify-content: center; }
     .pijlen .h { display: none; } .pijlen .v { display: inline; }
-    .onder2, .werkblad { grid-template-columns: 1fr; }
+    .werkblad { grid-template-columns: 1fr; }
     .twee { gap: 8px; }
     .stat { padding: 6px 8px; font-size: .82rem; }
   }
@@ -206,16 +202,6 @@
         <div class="vakje mol"><div class="naam">Chemische hoeveelheid</div><div class="getal" id="m-k-n"></div><div class="eenh">mol</div></div>
         <div class="pijlen"><span class="h" id="m-p1">· M →</span><span class="h" id="m-p2">← : M</span><span class="v" id="m-p3">↓ · M</span><span class="v" id="m-p4">↑ : M</span></div>
         <div class="vakje"><div class="naam">Massa</div><div class="getal" id="m-k-m"></div><div class="eenh">gram</div></div>
-      </div>
-      <div class="onder2">
-        <div>
-          <div class="kopje">Met een formule</div>
-          <div class="formules" id="m-formules"></div>
-        </div>
-        <div>
-          <div class="kopje">Of met een verhoudingstabel</div>
-          <div id="m-tabel"></div>
-        </div>
       </div>
     </div>
     <div class="paneel">
@@ -530,15 +516,6 @@ function mRender(vanInvoer = false) {
   const pijl = (id, tekst, nu) => { $(id).textContent = tekst; $(id).classList.toggle("nu", nu); };
   pijl("m-p1", `· ${Mt} →`, vanMol); pijl("m-p3", `↓ · ${Mt}`, vanMol);
   pijl("m-p2", `← : ${Mt}`, !vanMol); pijl("m-p4", `↑ : ${Mt}`, !vanMol);
-  const rijen = ["Chemische hoeveelheid (mol)", "Massa (gram)"], kol1 = ["1", Mt];
-  const nT = sig(n), NT = n ? wet(N) : "0";
-  $("m-tabel").innerHTML = vanMol
-    ? via1(rijen, kol1, 0, nT) + `<p class="reken">${via1Formule(`m(${toon(f)})`, kol1, 0, nT, mT + " g")}</p>`
-    : via1(rijen, kol1, 1, mT) + `<p class="reken">${via1Formule(`n(${toon(f)})`, kol1, 1, mT, nT + " mol")}</p>`;
-  $("m-formules").innerHTML = `<div>${Mregel(f)}</div>` +
-    (vanMol ? `<div class="reken">m = n · M = ${nT} · ${Mt} = <b>${mT} g</b></div>`
-      : `<div class="reken">n = ${breuk("m", "M")} = ${breuk(mT, Mt)} = <b>${nT} mol</b></div>`) +
-    `<div>N = n · N<sub>A</sub> = ${nT} · 6,02·10²³ = <b>${NT}</b> ${w}</div>`;
   const ms = soort(f), som = molMassa(f).som;
   const deeltjeMassa = ms === "atoom" ? `De atoommassa van ${naamVan(f)} is ${Mt}`
     : `De ${massaWoord(f)} van ${toon(f)} is ${som} = ${Mt}`;

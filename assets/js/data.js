@@ -38,6 +38,7 @@ window.SOLUTION = {
       hoofdstukken: [
         {
           nr: 1,
+          thema: "atomen",   // tekeningen naast de site: assets/img/thema/atomen-links.svg en -rechts.svg
           titel: "Atoombouw en periodiek systeem",
           pagina: 4,
           paragrafen: [
@@ -90,6 +91,7 @@ window.SOLUTION = {
         },
         {
           nr: 2,
+          thema: "stoffen",   // tekeningen naast de site: assets/img/thema/stoffen-links.svg en -rechts.svg
           titel: "Indeling van stoffen",
           pagina: 25,
           paragrafen: [
@@ -156,6 +158,7 @@ window.SOLUTION = {
         },
         {
           nr: 3,
+          thema: "eigenschappen",   // tekeningen naast de site: assets/img/thema/eigenschappen-links.svg en -rechts.svg
           titel: "Stofeigenschappen en scheidingsmethoden",
           pagina: 60,
           paragrafen: [
@@ -249,6 +252,7 @@ window.SOLUTION = {
         },
         {
           nr: 4,
+          thema: "reacties",   // tekeningen naast de site: assets/img/thema/reacties-links.svg en -rechts.svg
           titel: "Chemische reacties",
           pagina: 106,
           paragrafen: [
@@ -285,6 +289,7 @@ window.SOLUTION = {
         },
         {
           nr: 5,
+          thema: "rekenen",   // tekeningen naast de site: assets/img/thema/rekenen-links.svg en -rechts.svg
           titel: "Chemisch rekenen",
           pagina: 144,
           paragrafen: [
@@ -298,7 +303,7 @@ window.SOLUTION = {
               type: "simulatie",
               paragrafen: [2],
               titel: "De mol: tellen door te wegen",
-              beschrijving: "Een mol is een pakketje van 6,02·10²³ deeltjes. Zie op een weegschaal hoeveel gram dat is, vergelijk twee stoffen en reken stap voor stap tussen gram, mol en aantal deeltjes.",
+              beschrijving: "Een mol is een pakketje van 6,02·10²³ deeltjes. Zie op een weegschaal hoeveel gram dat is, vergelijk twee stoffen en reken tussen gram, mol en aantal deeltjes.",
               url: "materialen/3hv/h5/de-mol/index.html",
               formaat: "groot",
               onderdelen: [

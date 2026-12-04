@@ -332,6 +332,18 @@
 
   /* ---------- start ---------- */
 
+  /* ---------- tekeningen in de lege ruimte naast de site (alleen op brede schermen) ----------
+     Op een hoofdstuk- of materiaalpagina het thema van dat hoofdstuk (veld 'thema' in data.js),
+     op de andere pagina's de combinatie "home". */
+  function thema() {
+    const h = vindHs(vindJaar(params.get("jaar")), params.get("h"));
+    const naam = (pagina === "hoofdstuk" || pagina === "materiaal") && h && h.thema ? h.thema : "home";
+    document.body.dataset.thema = naam;
+    document.body.insertAdjacentHTML("beforeend", ["links", "rechts"].map((kant) =>
+      `<div class="decor ${kant}" aria-hidden="true" style="background-image:url('assets/img/thema/${naam}-${kant}.svg')"></div>`).join(""));
+  }
+
   kopEnVoet();
+  thema();
   ({ home, leerjaar, hoofdstuk, materiaal }[pagina] || nietGevonden)();
 })();

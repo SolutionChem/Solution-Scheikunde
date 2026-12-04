@@ -158,6 +158,23 @@ Bovenaan `data.js` staan de soorten (`animatie`, `simulatie`, `video`, `oefening
 Je kunt daar zelf een soort toevoegen, bijvoorbeeld `quiz: { label: "Quiz", kleur: "#b03a8c" }`.
 Op de hoofdstukpagina zie je de soort aan de gekleurde labels op de tegels.
 
+### Tekeningen naast de site (per hoofdstuk)
+
+Op brede schermen (vanaf 1600 px) staan links en rechts van de site lichte tekeningen die bij het hoofdstuk passen.
+Elk hoofdstuk in `data.js` heeft daarvoor een `thema`:
+
+| Thema | Hoofdstuk | Tekeningen |
+|---|---|---|
+| `atomen` | H1 Atoombouw en periodiek systeem | atoommodellen, elementtegels, isotopen |
+| `stoffen` | H2 Indeling van stoffen | zoutrooster, metaalrooster, moleculen, structuurformules |
+| `eigenschappen` | H3 Stofeigenschappen en scheidingsmethoden | thermometer, fasen, filtreren, destilleren, glaswerk |
+| `reacties` | H4 Chemische reacties | brander, reactievergelijkingen, reageerbuis, ethanol |
+| `rekenen` | H5 Chemisch rekenen | weegschaal, 1 mol, 6,02·10²³, verhoudingstabel |
+| `home` | startpagina en leerjaarpagina | een combinatie uit de hoofdstukken |
+
+De tekeningen staan in `assets/img/thema/` (`<thema>-links.svg` en `<thema>-rechts.svg`) en worden gemaakt met
+`python3 assets/img/thema/maak-themas.py`. Een hoofdstuk zonder `thema` krijgt de tekeningen van `home`.
+
 ## Een nieuw leerjaar toevoegen
 
 Bovenaan de lijst `leerjaren` in `data.js` staat al `2 havo-vwo` (met `actief: false`, die tegel is dan lichter en toont “Nog in ontwikkeling”).

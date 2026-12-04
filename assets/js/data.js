@@ -13,7 +13,7 @@ window.SOLUTION = {
   /* Versie van de materialen. Verhoog dit (bijv. de datum) als je een animatie of
      simulatie in materialen/ hebt aangepast: browsers laden dan zeker de nieuwe versie
      in plaats van een oude uit hun geheugen (cache). */
-  versie: "2026-12-04g",
+  versie: "2026-12-04h",
 
   /* Soorten materiaal. Je kunt hier zelf soorten aan toevoegen. */
   typen: {
@@ -333,7 +333,7 @@ window.SOLUTION = {
                 {
                   id: "rekenen-stap-voor-stap",
                   titel: "Rekenen aan een reactie",
-                  tekst: "Kies een reactie, de gegeven stof met de massa en de gevraagde stof. Reken stap voor stap, met verhoudingstabellen en formules, en controleer met de wet van behoud van massa."
+                  tekst: "Kies een reactie, de gegeven stof met de massa en de gevraagde stof. Reken met het stappenplan uit het boek, met formules en verhoudingstabellen, en controleer of je antwoord logisch is."
                 },
                 {
                   id: "reken-het-uit",

@@ -138,6 +138,29 @@
   .stappen li.nu::before { background: var(--nadruk); color: #fff; }
   .stappen li b { color: var(--navy); }
 
+  /* breuk en verhoudingstabel via 1 (zoals in het boek) */
+  .breuk { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 2px; line-height: 1.15; }
+  .breuk > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 3px 1px; }
+  .breuk > span:last-child { padding: 1px 3px 0; }
+  .reken { line-height: 1.6; }
+  .reken .breuk { margin: 3px 2px; }
+  .vt { border-collapse: collapse; table-layout: fixed; width: 100%; font-size: .8rem; margin: 0; }
+  .vt col.lab { width: 37%; }
+  .vt td { border: 1px solid var(--rand); padding: 3px 3px; text-align: center; font-weight: 600; color: var(--navy); overflow-wrap: anywhere; line-height: 1.25; }
+  .vt td.lab { text-align: left; font-weight: 500; color: var(--tekst); background: var(--licht); overflow-wrap: normal; }
+  .vt td.vraag { color: var(--nadruk); }
+  .vt tr.bogen td { border: 0; padding: 0; height: 24px; background: none; }
+  .vt tr.boven td { vertical-align: bottom; } .vt tr.onder td { vertical-align: top; }
+  .boog { position: relative; margin: 0 16%; height: 10px; border: 2px solid var(--navy3); }
+  .boven .boog { border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+  .onder .boog { border-top: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+  .boog::after { content: ""; position: absolute; right: -6px; border: 5px solid transparent; }
+  .boven .boog::after { bottom: -9px; border-top: 8px solid var(--navy3); border-bottom: 0; }
+  .onder .boog::after { top: -9px; border-bottom: 8px solid var(--navy3); border-top: 0; }
+  .boog span { position: absolute; left: 50%; transform: translateX(-50%); font-size: .72rem; font-weight: 700; color: var(--navy3); white-space: nowrap; line-height: 1; }
+  .boven .boog span { top: -13px; } .onder .boog span { bottom: -13px; }
+  .of { margin: 4px 0 2px; font-size: .78rem; font-weight: 600; color: var(--zacht); }
+  .pijlen span.nu { background: #fff3e2; border-color: var(--nadruk); color: var(--navy); }
   .bol-tekst { font-weight: 700; text-anchor: middle; dominant-baseline: central; font-family: Inter, Arial, sans-serif; pointer-events: none; }
   .zout-kader { fill: none; stroke: var(--navy3); stroke-width: 1.2; stroke-dasharray: 4 3; }
 
@@ -179,19 +202,19 @@
       </div>
       <div class="keten" id="m-keten">
         <div class="vakje"><div class="naam">Aantal deeltjes</div><div class="getal" id="m-k-N"></div><div class="eenh" id="m-k-N-w"></div></div>
-        <div class="pijlen"><span class="h">← × 6,02·10²³</span><span class="h">÷ 6,02·10²³ →</span><span class="v">↑ × 6,02·10²³</span><span class="v">↓ ÷ 6,02·10²³</span></div>
-        <div class="vakje mol"><div class="naam">Aantal mol</div><div class="getal" id="m-k-n"></div><div class="eenh">mol</div></div>
-        <div class="pijlen"><span class="h" id="m-p1">× M →</span><span class="h" id="m-p2">← ÷ M</span><span class="v" id="m-p3">↓ × M</span><span class="v" id="m-p4">↑ ÷ M</span></div>
+        <div class="pijlen"><span class="h nu">← · 6,02·10²³</span><span class="h">: 6,02·10²³ →</span><span class="v nu">↑ · 6,02·10²³</span><span class="v">↓ : 6,02·10²³</span></div>
+        <div class="vakje mol"><div class="naam">Chemische hoeveelheid</div><div class="getal" id="m-k-n"></div><div class="eenh">mol</div></div>
+        <div class="pijlen"><span class="h" id="m-p1">· M →</span><span class="h" id="m-p2">← : M</span><span class="v" id="m-p3">↓ · M</span><span class="v" id="m-p4">↑ : M</span></div>
         <div class="vakje"><div class="naam">Massa</div><div class="getal" id="m-k-m"></div><div class="eenh">gram</div></div>
       </div>
       <div class="onder2">
         <div>
-          <div class="kopje">Verhoudingstabel</div>
-          <table class="vtabel" id="m-tabel"></table>
+          <div class="kopje">Met een formule</div>
+          <div class="formules" id="m-formules"></div>
         </div>
         <div>
-          <div class="kopje">Formules</div>
-          <div class="formules" id="m-formules"></div>
+          <div class="kopje">Of met een verhoudingstabel</div>
+          <div id="m-tabel"></div>
         </div>
       </div>
     </div>
@@ -199,7 +222,7 @@
       <div class="kaart kies">
         <h2>Kies een stof</h2>
         <select id="m-stof" aria-label="Stof"></select>
-        <label class="veld" for="m-n">Aantal mol <span class="waarde" id="m-n-uit"></span></label>
+        <label class="veld" for="m-n">Chemische hoeveelheid <span class="waarde" id="m-n-uit"></span></label>
         <input type="range" id="m-n" min="0" max="5" step="0.05" value="1">
         <label class="veld" for="m-g">Of typ de massa</label>
         <div class="invoer"><input id="m-g" type="text" inputmode="decimal" autocomplete="off"> gram</div>
@@ -362,10 +385,32 @@ function molMassa(f) {
   const exact = p.reduce((t, [s, n]) => t + n * EL[s].m, 0);
   const dec = Math.min(...p.map(([s]) => EL[s].dec));
   const M = +exact.toFixed(dec);
-  const som = p.map(([s, n]) => n === 1 ? EL[s].ms : `${n} × ${EL[s].ms}`).join(" + ");
+  const som = p.map(([s, n]) => n === 1 ? EL[s].ms : `${n} · ${EL[s].ms}`).join(" + ");
   return { M, tekst: fmt(M, dec), som: p.length === 1 && p[0][1] === 1 ? null : som };
 }
 const massaWoord = f => ({ atoom: "atoommassa", zout: "formulemassa" }[soort(f)] || "molecuulmassa");
+// breuk: teller boven de noemer, zoals in het boek
+const breuk = (t, n) => `<span class="breuk"><span>${t}</span><span>${n}</span></span>`;
+// molaire massa zoals in het boek: M(H₂O) = 2 · M(H) + M(O) = 2 · 1,008 + 16,00 = 18,02 g/mol
+function Mregel(f) {
+  const p = parse(f), { tekst } = molMassa(f);
+  if (p.length === 1 && p[0][1] === 1) return `M(${f}) = ${tekst} g/mol`;
+  const sym = p.map(([s, n]) => n === 1 ? `M(${s})` : `${n} · M(${s})`).join(" + ");
+  const getal = p.map(([s, n]) => n === 1 ? EL[s].ms : `${n} · ${EL[s].ms}`).join(" + ");
+  return `M(${toon(f)}) = ${sym} = ${getal} = ${tekst} g/mol`;
+}
+/* Verhoudingstabel via 1, zoals in het boek (niet kruislings).
+   rijen: [bovenste rij, onderste rij]; kol1: de eerste kolom (bijv. ["1", "18,02"]);
+   bekend: de rij waarvan je de waarde weet (0 = boven, 1 = onder); waarde: die waarde (tekst).
+   Eerst deel je de bekende rij door het getal in de eerste kolom (dan staat er 1), daarna vermenigvuldig je met de waarde. */
+function via1(rijen, kol1, bekend, waarde) {
+  const bogen = `<tr class="bogen ${bekend ? "onder" : "boven"}"><td></td><td></td><td colspan="2"><div class="boog"><span>: ${kol1[bekend]}</span></div></td><td colspan="2"><div class="boog"><span>· ${waarde}</span></div></td><td></td></tr>`;
+  const rij = r => `<tr><td class="lab">${rijen[r]}</td><td colspan="2">${kol1[r]}</td><td colspan="2">${r === bekend ? "1" : ""}</td><td colspan="2" class="${r === bekend ? "" : "vraag"}">${r === bekend ? waarde : "?"}</td></tr>`;
+  return `<table class="vt"><colgroup><col class="lab"><col><col><col><col><col><col></colgroup>${bekend ? "" : bogen}${rij(0)}${rij(1)}${bekend ? bogen : ""}</table>`;
+}
+// de formule die bij de verhoudingstabel hoort: gevraagd = (getal onbekende rij / getal bekende rij) · waarde
+const via1Formule = (links, kol1, bekend, waarde, antwoord) => `${links} = ${breuk(kol1[1 - bekend], kol1[bekend])} · ${waarde} = <b>${antwoord}</b>`;
+
 
 /* ===================== deeltjes tekenen (zoals in Reactievergelijkingen) ===================== */
 const straal = sym => EL[sym].r || 1;
@@ -453,7 +498,7 @@ function zakkenSVG(n, x0, y0, B, Hmax, formule, bMax = 56) {
 }
 
 /* ===================== Tab 1: tellen door te wegen ===================== */
-const m = { f: "H2O", n: 1 };
+const m = { f: "H2O", n: 1, bron: "mol", gTekst: "" };   // bron: wat de leerling instelt (mol met de schuif, of de massa)
 const mStof = $("m-stof");
 mStof.innerHTML = LIJST.map(f => `<option value="${f}">${naamVan(f)} (${toon(f)})</option>`).join("");
 
@@ -467,47 +512,51 @@ function weegSchaalSVG(f, n, massa) {
     ${n <= 1e-9 ? '<text x="180" y="120" text-anchor="middle" font-size="13" fill="#4a5a72">Zet het aantal mol hoger dan 0.</text>' : ""}`;
 }
 function mRender(vanInvoer = false) {
-  const f = m.f, { M, tekst: Mt, som } = molMassa(f), n = m.n, massa = n * M, N = n * NA, w = deeltjeWoord(f);
+  const f = m.f, { M, tekst: Mt } = molMassa(f), n = m.n, massa = n * M, N = n * NA, w = deeltjeWoord(f);
+  // je stelt het aantal mol in (dan reken je de massa uit) of je typt de massa (dan reken je het aantal mol uit)
+  const vanMol = m.bron === "mol" || !vanInvoer && m.bron !== "gram";
+  const mT = vanMol ? gram(massa) : m.gTekst;
   $("m-weeg").innerHTML = weegSchaalSVG(f, n, massa);
-  $("m-weeg").setAttribute("aria-label", `Weegschaal met ${sig(n)} mol ${naamVan(f)}: ${sig(massa)} gram`);
+  $("m-weeg").setAttribute("aria-label", `Weegschaal met ${sig(n)} mol ${naamVan(f)}: ${mT} gram`);
   $("m-zoom").innerHTML = zoomSVG(f);
   $("m-zoom-tekst").innerHTML = `In één zakje zitten <span class="groot-getal">${spaties(voluit(NA))}</span> ${w} ${naamVan(f)}. Dat is <b>6,02·10²³</b>: het getal van Avogadro.`;
   $("m-n-uit").textContent = `${sig(n)} mol`;
-  if (!vanInvoer) $("m-g").value = n ? gram(massa) : "0";
+  if (vanMol) $("m-g").value = n ? gram(massa) : "0";
   $("m-k-N").textContent = n ? wet(N) : "0";
   $("m-k-N-w").textContent = w;
   $("m-k-n").textContent = sig(n);
-  $("m-k-m").textContent = gram(massa);
-  ["m-p1", "m-p3"].forEach((id, i) => $(id).textContent = i ? `↓ × ${Mt}` : `× ${Mt} →`);
-  ["m-p2", "m-p4"].forEach((id, i) => $(id).textContent = i ? `↑ ÷ ${Mt}` : `← ÷ ${Mt}`);
-  $("m-tabel").innerHTML = `<tr><th></th><td>1 mol</td><td class="nu">jouw hoeveelheid</td></tr>
-    <tr><th>aantal mol (mol)</th><td>1</td><td class="nu">${sig(n)}</td></tr>
-    <tr><th>massa (g)</th><td>${Mt}</td><td class="nu">${gram(massa)}</td></tr>
-    <tr><th>aantal ${w}</th><td>6,02·10²³</td><td class="nu">${n ? wet(N) : 0}</td></tr>`;
-  $("m-formules").innerHTML = `<div>M(${toon(f)}) = ${som ? som + " = " : ""}<b>${Mt} g/mol</b></div>
-    <div>m = n × M = ${sig(n)} × ${Mt} = <b>${gram(massa)} g</b></div>
-    <div>n = m ÷ M = ${gram(massa)} ÷ ${Mt} = <b>${sig(n)} mol</b></div>
-    <div>N = n × N<sub>A</sub> = ${sig(n)} × 6,02·10²³ = <b>${n ? wet(N) : 0}</b> ${w}</div>`;
-  const ms = soort(f), een = deeltjeWoord(f, false);
-  const deeltjeMassa = ms === "atoom" ? `Een ${een} ${naamVan(f)} weegt ${Mt} u (de atoommassa)`
-    : ms === "zout" ? `Een formule-eenheid ${toon(f)} weegt ${Mt} u (de formulemassa: ${som})`
-    : `Een ${een} ${toon(f)} weegt ${som} = ${Mt} u (de molecuulmassa)`;
+  $("m-k-m").textContent = mT;
+  // de pijl van de berekening die je nu maakt, licht op
+  const pijl = (id, tekst, nu) => { $(id).textContent = tekst; $(id).classList.toggle("nu", nu); };
+  pijl("m-p1", `· ${Mt} →`, vanMol); pijl("m-p3", `↓ · ${Mt}`, vanMol);
+  pijl("m-p2", `← : ${Mt}`, !vanMol); pijl("m-p4", `↑ : ${Mt}`, !vanMol);
+  const rijen = ["Chemische hoeveelheid (mol)", "Massa (gram)"], kol1 = ["1", Mt];
+  const nT = sig(n), NT = n ? wet(N) : "0";
+  $("m-tabel").innerHTML = vanMol
+    ? via1(rijen, kol1, 0, nT) + `<p class="reken">${via1Formule(`m(${toon(f)})`, kol1, 0, nT, mT + " g")}</p>`
+    : via1(rijen, kol1, 1, mT) + `<p class="reken">${via1Formule(`n(${toon(f)})`, kol1, 1, mT, nT + " mol")}</p>`;
+  $("m-formules").innerHTML = `<div>${Mregel(f)}</div>` +
+    (vanMol ? `<div class="reken">m = n · M = ${nT} · ${Mt} = <b>${mT} g</b></div>`
+      : `<div class="reken">n = ${breuk("m", "M")} = ${breuk(mT, Mt)} = <b>${nT} mol</b></div>`) +
+    `<div>N = n · N<sub>A</sub> = ${nT} · 6,02·10²³ = <b>${NT}</b> ${w}</div>`;
+  const ms = soort(f), som = molMassa(f).som;
+  const deeltjeMassa = ms === "atoom" ? `De atoommassa van ${naamVan(f)} is ${Mt}`
+    : `De ${massaWoord(f)} van ${toon(f)} is ${som} = ${Mt}`;
   $("m-uitleg").innerHTML = `<p>Atomen en moleculen zijn veel te klein om te tellen. Daarom tel je ze in pakketjes: <b>1 mol = 6,02·10²³ deeltjes</b>. Vergelijk het met een dozijn: dat is altijd 12 stuks.</p>
-    <p>${deeltjeMassa}. Dan weegt 1 mol ${naamVan(f)} <b>${Mt} gram</b>. Dat is de <b>molaire massa</b>: M = ${Mt} g/mol.</p>
-    <p>Zo kun je deeltjes tellen door te wegen: 2 mol weegt 2 × zoveel, een halve mol de helft.</p>`;
+    <p>${deeltjeMassa} (een getal zonder eenheid). 1 mol ${naamVan(f)} heeft een massa van <b>${Mt} gram</b>. Dat is de <b>molaire massa</b>: M = ${Mt} g/mol.</p>
+    <p>${vanMol ? "Je stelt de chemische hoeveelheid in: je rekent de massa uit." : "Je hebt de massa ingetypt: je rekent de chemische hoeveelheid uit."}</p>`;
 }
-mStof.addEventListener("change", () => { m.f = mStof.value; $("m-g-melding").textContent = ""; mRender(); });
-$("m-n").addEventListener("input", () => { m.n = +$("m-n").value; $("m-g-melding").textContent = ""; mRender(); });
+mStof.addEventListener("change", () => { m.f = mStof.value; m.bron = "mol"; $("m-g-melding").textContent = ""; mRender(); });
+$("m-n").addEventListener("input", () => { m.n = +$("m-n").value; m.bron = "mol"; $("m-g-melding").textContent = ""; mRender(); });
 $("m-g").addEventListener("input", () => {
   const g = +$("m-g").value.replace(",", ".").trim();
   if ($("m-g").value.trim() === "" || !isFinite(g) || g < 0) { $("m-g-melding").textContent = "Typ een getal, bijvoorbeeld 36,0."; return; }
   const { M } = molMassa(m.f), max = 5 * M;
   $("m-g-melding").textContent = g > max ? `Dat is meer dan 5 mol. Op de weegschaal passen er hier 5 (${sig(max)} g).` : "";
-  m.n = Math.min(5, g / M);
+  m.n = Math.min(5, g / M); m.bron = g > max ? "mol" : "gram"; m.gTekst = komma(String(g));
   $("m-n").value = m.n;
-  mRender(true);
+  mRender(m.bron === "gram");
 });
-$("m-g").addEventListener("blur", () => mRender());
 
 /* ===================== Tab 2: vergelijken ===================== */
 const b = { l: "H2O", r: "CO2", wijze: "mol", mol: 1, gram: 20 };
@@ -516,7 +565,7 @@ function bHoeveelInstellen() {
   const s = $("b-hoeveel");
   if (b.wijze === "mol") { s.min = .25; s.max = 3; s.step = .25; s.value = b.mol; }
   else { s.min = 5; s.max = 60; s.step = 5; s.value = b.gram; }
-  $("b-hoeveel-label").textContent = b.wijze === "mol" ? "Aantal mol aan elke kant" : "Aantal gram aan elke kant";
+  $("b-hoeveel-label").textContent = b.wijze === "mol" ? "Mol aan elke kant" : "Aantal gram aan elke kant";
   $("b-mol").setAttribute("aria-pressed", b.wijze === "mol"); $("b-gram").setAttribute("aria-pressed", b.wijze === "gram");
 }
 function bRender() {
@@ -546,7 +595,7 @@ function bRender() {
   const stat = P => `<h3>${naamVan(P.f)} (${toon(P.f)})</h3><table>
     <tr><td>M</td><td>${P.Mt} g/mol</td></tr>
     <tr class="${gramGelijk ? "gelijk" : ""}"><td>massa</td><td>${gram(P.massa)} g</td></tr>
-    <tr class="${molGelijk ? "gelijk" : ""}"><td>aantal mol</td><td>${sig(P.n)} mol</td></tr>
+    <tr class="${molGelijk ? "gelijk" : ""}"><td>chem. hoeveelheid</td><td>${sig(P.n)} mol</td></tr>
     <tr class="${molGelijk ? "gelijk" : ""}"><td>${deeltjeWoord(P.f)}</td><td>${wet(P.N)}</td></tr></table>`;
   $("b-stat-l").innerHTML = stat(L); $("b-stat-r").innerHTML = stat(R);
   // uitleg die meebeweegt met de keuze
@@ -556,12 +605,12 @@ function bRender() {
     const [zw, lt] = L.M > R.M ? [L, R] : [R, L];
     t = `Links en rechts liggen <b>${sig(b.mol)} mol</b>: aan beide kanten <b>${wet(L.N)}</b> deeltjes. Toch is de massa niet gelijk. ` +
       (Math.abs(L.M - R.M) < 1e-9 ? "Hier wel: de deeltjes zijn even zwaar."
-        : `Eén ${deeltjeWoord(zw.f, false)} ${toon(zw.f)} (${zw.Mt}&nbsp;u) is zwaarder dan één ${deeltjeWoord(lt.f, false)} ${toon(lt.f)} (${lt.Mt}&nbsp;u). Daarom weegt ${sig(b.mol)} mol ${naamVan(zw.f)} meer: ${gram(zw.massa)}&nbsp;g tegen ${gram(lt.massa)}&nbsp;g.`);
+        : `Eén ${deeltjeWoord(zw.f, false)} ${toon(zw.f)} (${massaWoord(zw.f)} ${zw.Mt}) is zwaarder dan één ${deeltjeWoord(lt.f, false)} ${toon(lt.f)} (${massaWoord(lt.f)} ${lt.Mt}). Daarom weegt ${sig(b.mol)} mol ${naamVan(zw.f)} meer: ${gram(zw.massa)}&nbsp;g tegen ${gram(lt.massa)}&nbsp;g.`);
   } else {
     const [veel, weinig] = L.n > R.n ? [L, R] : [R, L];
     t = `Links en rechts ligt <b>${sig(b.gram)} g</b>: de weegschaal is in evenwicht. Toch is het aantal deeltjes niet gelijk. ` +
       (Math.abs(L.M - R.M) < 1e-9 ? "Hier wel: de deeltjes zijn even zwaar."
-        : `${naamVan(veel.f)[0].toUpperCase() + naamVan(veel.f).slice(1)} heeft lichtere deeltjes (${veel.Mt}&nbsp;u), dus voor ${sig(b.gram)}&nbsp;g heb je er meer nodig: ${sig(veel.n)}&nbsp;mol tegen ${sig(weinig.n)}&nbsp;mol.`);
+        : `${naamVan(veel.f)[0].toUpperCase() + naamVan(veel.f).slice(1)} heeft lichtere deeltjes (${massaWoord(veel.f)} ${veel.Mt}), dus voor ${sig(b.gram)}&nbsp;g heb je er meer nodig: ${sig(veel.n)}&nbsp;mol tegen ${sig(weinig.n)}&nbsp;mol.`);
   }
   $("b-uitleg").innerHTML = t;
   $("b-hoeveel-uit").textContent = b.wijze === "mol" ? `${sig(b.mol)} mol` : `${b.gram} g`;
@@ -590,58 +639,51 @@ const SOMMEN = [
     vraag: "Een spijker bevat 1,20·10²⁴ ijzeratomen. Hoeveel gram ijzer is dat?" }
 ];
 const EENHEID = { g: "g", mol: "mol" };
-const grootheid = (soortW, f) => ({ g: "massa", mol: "aantal mol", N: "aantal " + deeltjeWoord(f) })[soortW];
+const grootheid = (soortW, f) => ({ g: "massa", mol: "chemische hoeveelheid", N: "aantal " + deeltjeWoord(f) })[soortW];
+const SYMBOOL = { g: "m", mol: "n", N: "N" };
 const waardeTekst = (soortW, x, f) => soortW === "N" ? `${wet(x)} ${deeltjeWoord(f)}` : `${sig(x)} ${EENHEID[soortW]}`;
 
 function maakSom(S) {
-  const f = S.f, { M, tekst: Mt, som } = molMassa(f), naam = naamVan(f), w = deeltjeWoord(f);
+  const f = S.f, { M, tekst: Mt } = molMassa(f), naam = naamVan(f), w = deeltjeWoord(f);
+  const getal = (s, v) => s === "N" ? wet(v) : sig(v);
+  const eenh = s => s === "N" ? w : EENHEID[s];
+  const symb = s => `${SYMBOOL[s]}(${toon(f)})`;
+  const hoofd = t => t[0].toUpperCase() + t.slice(1);
   const stappen = [];
-  stappen.push({ titel: "Wat weet je, wat zoek je?", kort: "gegeven en gevraagd", blok: {
-    breed: false, kop: "Gegeven en gevraagd",
-    html: `<dl class="gg"><dt>Gegeven</dt><dd>${grootheid(S.van, f)} ${naam} = ${waardeTekst(S.van, S.waarde, f)}</dd>
-      <dt>Gevraagd</dt><dd>${grootheid(S.naar, f)} ${naam}</dd></dl>
-      <p>Schrijf eerst op wat je weet en wat je moet berekenen.</p>` } });
+  stappen.push({ titel: "Gegeven en gevraagd", kort: `${symb(S.van)} = ${waardeTekst(S.van, S.waarde, f)}`, blok: {
+    breed: true, kop: "Gegeven en gevraagd",
+    html: `<dl class="gg"><dt>Gegeven</dt><dd>${hoofd(grootheid(S.van, f))} ${naam}: ${symb(S.van)} = ${waardeTekst(S.van, S.waarde, f)}</dd>
+      <dt>Gevraagd</dt><dd>${hoofd(grootheid(S.naar, f))} ${naam}: ${symb(S.naar)} = ? ${eenh(S.naar)}</dd></dl>` } });
   // de omzettingen: altijd via mol
   const ketting = S.van === "mol" ? [["mol", S.naar]] : S.naar === "mol" ? [[S.van, "mol"]] : [[S.van, "mol"], ["mol", S.naar]];
-  const nodigM = ketting.some(k => k.includes("g"));
-  if (nodigM) stappen.push({ titel: "Molaire massa", kort: `M = ${Mt} g/mol`, blok: {
-    kop: "Molaire massa",
-    html: `<p class="reken">M(${toon(f)}) = ${som ? som + " = " : ""}${Mt} g/mol</p>
-      <p>${som ? `Tel de atoommassa's op (periodiek systeem of Binas). Let op de index: ${lijst(parse(f).filter(([, n]) => n > 1).map(([s, n]) => `${n} ${s}-atomen`))} in één ${deeltjeWoord(f, false)}.`
-        : `${naam[0].toUpperCase() + naam.slice(1)} bestaat uit losse atomen: de molaire massa is de atoommassa in g/mol.`} 1 mol ${naam} weegt dus ${Mt} g.</p>` } });
   let x = S.waarde;
   ketting.forEach(([van, naar]) => {
     const metM = van === "g" || naar === "g";
-    const refVan = van === "mol" ? "1" : metM ? Mt : "6,02·10²³";
-    const refNaar = naar === "mol" ? "1" : metM ? Mt : "6,02·10²³";
+    const factor = metM ? Mt : "6,02·10²³", fSym = metM ? "M" : "N<sub>A</sub>";
     // rekenen met het afgeronde tussenantwoord, zoals een leerling dat ook doet
     const y = sigGetal(van === "mol" ? x * (metM ? M : NA) : x / (metM ? M : NA));
-    const getal = (s, v) => s === "N" ? wet(v) : sig(v);
-    const rij = (s, ref, v, vraag) => `<tr><th>${grootheid(s, f)}${s === "N" ? "" : ` (${EENHEID[s]})`}</th><td>${ref}</td><td class="${vraag ? "vraag" : ""}">${v}</td></tr>`;
-    const tabel = `<table class="vtabel">${rij(van, refVan, getal(van, x))}${rij(naar, refNaar, getal(naar, y), true)}</table>`;
-    const factor = metM ? Mt : "6,02·10²³";
     const formule = van === "mol"
-      ? `${naar === "g" ? "m = n × M" : "N = n × N<sub>A</sub>"} = ${getal("mol", x)} × ${factor} = <b>${getal(naar, y)}</b>`
-      : `n = ${van === "g" ? "m ÷ M" : "N ÷ N<sub>A</sub>"} = ${getal(van, x)} ÷ ${factor} = <b>${getal("mol", y)}</b>`;
-    const zin = van === "mol"
-      ? `Eén mol is ${metM ? `${Mt} g` : `6,02·10²³ ${w}`}. ${getal("mol", x)} mol is ${getal("mol", x)} keer zoveel: <b>vermenigvuldigen</b>.`
-      : `Hoeveel keer past ${metM ? `${Mt} g` : `6,02·10²³ ${w}`} (1 mol) in ${getal(van, x)}${metM ? " g" : ` ${w}`}? Dat reken je uit door te <b>delen</b>.`;
+      ? `${symb(naar)} = n · ${fSym} = ${getal("mol", x)} · ${factor} = <b>${getal(naar, y)} ${eenh(naar)}</b>`
+      : `${symb("mol")} = ${breuk(SYMBOOL[van], fSym)} = ${breuk(getal(van, x), factor)} = <b>${getal("mol", y)} mol</b>`;
+    const bekend = van === "mol" ? 0 : 1, kol1 = ["1", factor];
+    const rijen = ["Chemische hoeveelheid (mol)", metM ? "Massa (gram)" : `Aantal ${w}`];
     const titel = { g: "gram", mol: "mol", N: w };
-    stappen.push({ titel: `Van ${titel[van]} naar ${titel[naar]}`, kort: `${getal(naar, y)} ${naar === "N" ? w : EENHEID[naar]}`, blok: {
+    stappen.push({ titel: `Van ${titel[van]} naar ${titel[naar]}`, kort: `${getal(naar, y)} ${eenh(naar)}`, blok: {
       kop: `Van ${titel[van]} naar ${titel[naar]}`,
-      html: `<div class="manieren"><div><div class="manier-kop">Met een verhoudingstabel</div>${tabel}</div>
-        <div><div class="manier-kop">Met een formule</div><p class="reken">${formule} ${naar === "N" ? w : EENHEID[naar]}</p></div></div><p>${zin}</p>` } });
+      html: `${metM ? `<p class="reken">${Mregel(f)}</p>` : `<p>1 mol = 6,02·10²³ ${w} (het getal van Avogadro, N<sub>A</sub>).</p>`}
+        <p class="reken">${formule}</p><p class="of">Of met een verhoudingstabel:</p>${via1(rijen, kol1, bekend, getal(van, x))}
+        <p class="reken">${via1Formule(symb(naar), kol1, bekend, getal(van, x), `${getal(naar, y)} ${eenh(naar)}`)}</p>` } });
     x = y;
   });
   const schatting = {
-    g: `Klopt dat ongeveer? ${sig(S.waarde)} mol × ${Mt} g/mol: ${S.waarde < 1 ? "minder dan 1 mol, dus minder dan " + Mt + " g" : "meer dan 1 mol, dus meer dan " + Mt + " g"}. ✓`,
-    mol: `Klopt dat ongeveer? ${sig(S.waarde)} g is ${S.waarde > M ? "meer" : "minder"} dan de massa van 1 mol (${Mt} g), dus ${S.waarde > M ? "meer" : "minder"} dan 1 mol. ✓`,
-    N: `Zo'n groot getal is normaal: deeltjes zijn heel klein, dus in een paar gram zitten er al ontzettend veel.`
+    g: `Is het antwoord logisch? ${S.waarde < 1 ? "Minder" : "Meer"} dan 1 mol, dus ${S.waarde < 1 ? "minder" : "meer"} dan ${Mt} g (de massa van 1 mol). ✓`,
+    mol: `Is het antwoord logisch? ${sig(S.waarde)} g is ${S.waarde > M ? "meer" : "minder"} dan de massa van 1 mol (${Mt} g), dus ${S.waarde > M ? "meer" : "minder"} dan 1 mol. ✓`,
+    N: `Is het antwoord logisch? Zo'n groot getal is normaal: deeltjes zijn heel klein, dus in een paar gram zitten er al ontzettend veel.`
   }[S.naar];
   const antw = waardeTekst(S.naar, x, f);
   stappen.push({ titel: "Antwoord", kort: antw, blok: {
-    kop: "Antwoord", breed: ketting.length === 1 ? !nodigM : true,
-    html: `<p class="antwoord">${grootheid(S.naar, f)[0].toUpperCase() + grootheid(S.naar, f).slice(1)} ${naam} = ${antw}</p><p>${schatting}</p>` } });
+    kop: "Antwoord", breed: ketting.length === 2,
+    html: `<p class="antwoord">${hoofd(grootheid(S.naar, f))} ${naam}: ${symb(S.naar)} = ${antw}</p><p>${schatting}</p>` } });
   return stappen;
 }
 

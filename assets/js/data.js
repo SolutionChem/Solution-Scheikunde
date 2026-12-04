@@ -13,7 +13,7 @@ window.SOLUTION = {
   /* Versie van de materialen. Verhoog dit (bijv. de datum) als je een animatie of
      simulatie in materialen/ hebt aangepast: browsers laden dan zeker de nieuwe versie
      in plaats van een oude uit hun geheugen (cache). */
-  versie: "2026-11-27s",
+  versie: "2026-12-04a",
 
   /* Soorten materiaal. Je kunt hier zelf soorten aan toevoegen. */
   typen: {
@@ -257,7 +257,31 @@ window.SOLUTION = {
             { nr: 3, titel: "Verbranding", pagina: 121 },
             { nr: 4, titel: "Organische chemie", pagina: 129 }
           ],
-          materialen: []
+          materialen: [
+            {
+              id: "reactievergelijkingen",
+              type: ["simulatie", "oefening"],
+              paragrafen: [1],
+              titel: "Reactievergelijkingen kloppend maken",
+              beschrijving: "Van zin naar reactieschema naar kloppende reactievergelijking. Je ziet de moleculen en de telling van de atomen meeveranderen met de coëfficiënten: de wet van behoud van massa.",
+              url: "materialen/3hv/h4/reactievergelijkingen/index.html",
+              formaat: "groot",
+              onderdelen: [
+                {
+                  id: "reactievergelijking-stap-voor-stap",
+                  titel: "Stap voor stap",
+                  tekst: "Acht voorbeelden (o.a. ijzer roest, methaan en propaan verbranden): reactieschema met toestanden, formules met deeltjes, atomen tellen en de coëfficiënten één voor één aanpassen, met een weegschaal voor de massa."
+                },
+                {
+                  id: "spel-reactievergelijking",
+                  type: "oefening",
+                  titel: "Spel: stel de reactievergelijking op",
+                  tekst: "Bouw zelf het reactieschema, kies de formules en maak de vergelijking kloppend met ▲ en ▼. Vijf reacties per ronde, gekozen uit ruim vijftig.",
+                  url: "materialen/3hv/h4/reactievergelijkingen/index.html?tab=spel"
+                }
+              ]
+            }
+          ]
         },
         {
           nr: 5,

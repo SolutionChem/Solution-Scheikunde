@@ -270,7 +270,7 @@ window.SOLUTION = {
                 {
                   id: "reactievergelijking-stap-voor-stap",
                   titel: "Stap voor stap",
-                  tekst: "Acht voorbeelden (o.a. ijzer roest, methaan en propaan verbranden): reactieschema met toestanden, formules met deeltjes, atomen tellen en de coëfficiënten één voor één aanpassen, met een weegschaal voor de massa."
+                  tekst: "Acht voorbeelden: reactieschema met toestanden, formules met deeltjes, atomen tellen en de coëfficiënten één voor één aanpassen."
                 },
                 {
                   id: "spel-reactievergelijking",

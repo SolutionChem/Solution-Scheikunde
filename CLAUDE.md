@@ -69,7 +69,7 @@ materialen/<jaar>/h<nr>/<naam>/index.html   eigen animaties en bestanden
   - Na de laatste poging: het goede antwoord met de uitleg erbij.
 - Leerlijn: in hoofdstuk 1 (§1.1–§1.3) **alleen atomen**. Daar geen ionen, geen lading, geen ionen-schakelaar en ook het woord "ion" niet (ook niet in de beschrijving in `data.js`). Ionen komen vanaf §2.1; daar mag de schakelaar "Ionen meenemen" (standaard aan).
 - Leerlijn moleculaire stoffen (3 havo-vwo): alleen "de moleculen trekken elkaar zwak aan", met lage smelt- en kookpunten, geen stroomgeleiding en hydrofiel/hydrofoob. Vanderwaalsbinding, dipool-dipoolbinding, waterstofbruggen en δ+/δ− alleen achter een schakelaar **Verdieping** (standaard uit; in een spel als schakelaar op het startscherm).
-- Leerlijn verhoudingsformules (3 havo-vwo): leerlingen stellen alleen zelf verhoudingsformules op van zouten met ionen uit groep 1, 2, 15, 16 en 17. Bij andere zouten (met Romeinse cijfers, zoals ijzer(III)oxide, en ook bijv. Al, Zn, Ag) geef je de formule in de opdracht. Gebruik geen samengestelde ionen.
+- Leerlijn verhoudingsformules (3 havo-vwo): leerlingen stellen alleen zelf verhoudingsformules op van zouten met ionen uit groep 1, 2, 15, 16 en 17, en met aluminium (Al³⁺). Bij andere zouten (met Romeinse cijfers, zoals ijzer(III)oxide, en ook bijv. Zn, Ag) geef je de formule in de opdracht. Gebruik geen samengestelde ionen.
 - Lading laten invoeren met ▲/▼-knoppen (niet typen), zodat er geen verwarring is over de notatie.
 
 ## Scheikundige afspraken

@@ -579,9 +579,9 @@ function soort(f) {
   if (p.length === 1 && p[0][1] === 2) return "twee";
   return "molecuul";
 }
-// Leerlingen stellen alleen verhoudingsformules op van zouten met ionen uit groep 1, 2, 15, 16 en 17.
-// Bij andere zouten (Romeinse cijfers, zoals ijzer(III)oxide, en ook Al, Zn, Ag) staat de formule in de zin.
-const ZELF_OPSTELLEN = ["Li", "Na", "K", "Mg", "Ca"];
+// Leerlingen stellen alleen verhoudingsformules op van zouten met ionen uit groep 1, 2, 15, 16 en 17, en met Al³⁺.
+// Bij andere zouten (Romeinse cijfers, zoals ijzer(III)oxide, en ook Zn, Ag) staat de formule in de zin.
+const ZELF_OPSTELLEN = ["Li", "Na", "K", "Mg", "Ca", "Al"];
 const formuleGegeven = f => soort(f) === "zout" && !ZELF_OPSTELLEN.includes(parse(f)[0][0]);
 // zet "(formule)" achter de eerste keer dat de naam van zo'n zout in de zin staat
 function zinMetFormules(R, zin) {

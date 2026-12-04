@@ -298,7 +298,7 @@ window.SOLUTION = {
               type: "simulatie",
               paragrafen: [2],
               titel: "De mol: tellen door te wegen",
-              beschrijving: "Een mol is een pakketje van 6,02·10²³ deeltjes. Zie op een weegschaal hoeveel gram dat is, vergelijk twee stoffen en reken stap voor stap tussen gram, mol en aantal deeltjes.",
+              beschrijving: "Een mol is een pakketje van 6,02·10²³ deeltjes. Zie op een weegschaal hoeveel gram dat is, vergelijk twee stoffen en reken tussen gram, mol en aantal deeltjes.",
               url: "materialen/3hv/h5/de-mol/index.html",
               formaat: "groot",
               onderdelen: [

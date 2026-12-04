@@ -650,9 +650,15 @@ const mCentrifugeren = {
     // centrifuge, bovenaanzicht
     maak("circle", { cx: 210, cy: 165, r: 98, fill: "#e4eaf2", stroke: "#2c5687", "stroke-width": 3 }, g);
     this.rotor = maak("g", {}, g);
+    // zes buisjes met de bodem naar buiten: de bloedcellen gaan naar buiten, het plasma blijft aan de binnenkant (bij de opening)
+    const cb = maak("clipPath", { id: "buisR" }, g); maak("rect", { x: 236, y: 156, width: 62, height: 18, rx: 9 }, cb);
+    this.plasmaR = [];
     for (let k = 0; k < 6; k++) {
       const a = maak("g", { transform: `rotate(${k * 60} 210 165)` }, this.rotor);
-      maak("rect", { x: 236, y: 156, width: 62, height: 18, rx: 9, fill: "#b8323a", stroke: "#5b6b7c", "stroke-width": 2 }, a);
+      const b = maak("g", { "clip-path": "url(#buisR)" }, a);
+      maak("rect", { x: 236, y: 156, width: 62, height: 18, fill: "#b8323a" }, b);
+      this.plasmaR.push(maak("rect", { x: 236, y: 156, width: 0, height: 18, fill: "#f2d36b" }, b));
+      maak("rect", { x: 236, y: 156, width: 62, height: 18, rx: 9, fill: "none", stroke: "#5b6b7c", "stroke-width": 2 }, a);
     }
     maak("circle", { cx: 210, cy: 165, r: 14, fill: "#5b6b7c" }, g);
     label(g, 20, 76, "centrifuge", "start", "lab"); label(g, 20, 94, "(van bovenaf)");
@@ -684,6 +690,7 @@ const mCentrifugeren = {
     this.rotor.setAttribute("opacity", (1 - .45 * draai).toFixed(2));
     const p = tussen(t, 1, 6.5);                       // gelijk op met het microniveau
     this.plasma.setAttribute("height", 95 * p);
+    for (const r of this.plasmaR) r.setAttribute("width", (62 * 95 / 170 * p).toFixed(1));   // zelfde deel en tempo als in het buisje
     this.lPl.setAttribute("opacity", t >= 7 ? 1 : 0); this.lCel.setAttribute("opacity", t >= 7 ? 1 : 0);
   }
 };

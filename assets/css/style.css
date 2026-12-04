@@ -243,7 +243,7 @@ h1, h2, h3 { line-height: 1.2; color: var(--navy-800); }
 /* leerjaren: gecentreerd onder het logo, net als de kop erboven */
 .sectie.jaren-sectie h2 { text-align: center; margin-top: 0; }
 /* wit vak om de leerjaren, even breed als de witte kopband */
-.jaren-sectie > .container { background: var(--wit); padding-top: 32px; padding-bottom: 44px; border-bottom: 1px solid var(--rand); }
+.jaren-sectie > .container { background: var(--wit); padding-top: 32px; padding-bottom: 44px; border-radius: var(--radius); box-shadow: var(--schaduw); }
 .jaren {
   display: flex;
   flex-wrap: wrap;

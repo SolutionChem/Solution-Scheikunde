@@ -579,6 +579,21 @@ function soort(f) {
   if (p.length === 1 && p[0][1] === 2) return "twee";
   return "molecuul";
 }
+// Leerlingen stellen alleen verhoudingsformules op van zouten met ionen uit groep 1, 2, 15, 16 en 17.
+// Bij andere zouten (Romeinse cijfers, zoals ijzer(III)oxide, en ook Al, Zn, Ag) staat de formule in de zin.
+const ZELF_OPSTELLEN = ["Li", "Na", "K", "Mg", "Ca"];
+const formuleGegeven = f => soort(f) === "zout" && !ZELF_OPSTELLEN.includes(parse(f)[0][0]);
+// zet "(formule)" achter de eerste keer dat de naam van zo'n zout in de zin staat
+function zinMetFormules(R, zin) {
+  termenVan(R).forEach(([f]) => {
+    if (!formuleGegeven(f)) return;
+    const i = zin.toLowerCase().indexOf(naamVan(f).toLowerCase());
+    if (i < 0) return console.error("Naam niet in de zin", f, R.id);
+    const eind = i + naamVan(f).length;
+    if (!zin.slice(eind).startsWith(" (")) zin = zin.slice(0, eind) + ` (${toon(f)})` + zin.slice(eind);
+  });
+  return zin;
+}
 const deeltjeWoord = (f, n = 1) => ({ zout: meervoud(n, "formule-eenheid", "formule-eenheden"), metaal: meervoud(n, "atoom", "atomen"), atoom: meervoud(n, "atoom", "atomen") }[soort(f)] || meervoud(n, "molecuul", "moleculen"));
 
 // telling van de atomen: { sym: [links, rechts] } in de volgorde waarin ze voorkomen
@@ -744,6 +759,7 @@ function maakStappen(V) {
     if (s === "metaal") return `${N} is een metaal: je schrijft alleen het symbool ${toon(f)}.`;
     if (s === "atoom") return `${N} schrijf je met alleen het symbool ${toon(f)}.`;
     if (s === "twee") return `${N} bestaat uit moleculen ${toon(f)}.`;
+    if (s === "zout" && formuleGegeven(f)) return `${N} is een zout; de formule staat in de zin: ${toon(f)}.`;
     if (s === "zout") { const [[m, a], [x, b]] = parse(f), [qm, qx] = STOFFEN[f].ionen; return `${N} is een zout van ${m}${SUP[qm]} en ${x}${SUP[qx]}: ${toon(f)}.`; }
     return STOFFEN[f].uitleg.replace(/^De formule van (\S+) staat in de zin: /, (m, nm) => `${hoofdletter(nm)}: `);
   });
@@ -776,7 +792,7 @@ function vKies(id) {
 }
 function vRender() {
   const S = vs.stappen[vs.i], termen = vs.termen;
-  vEl("v-zin").innerHTML = `${vs.v.zin || vs.R.zin}<span class="vraag">Geef het reactieschema en de reactievergelijking, inclusief toestandsaanduidingen, van deze reactie.</span>`;
+  vEl("v-zin").innerHTML = `${zinMetFormules(vs.R, vs.v.zin || vs.R.zin)}<span class="vraag">Geef het reactieschema en de reactievergelijking, inclusief toestandsaanduidingen, van deze reactie.</span>`;
   vEl("v-schema-regel").style.visibility = S.toon >= 1 ? "visible" : "hidden";
   vEl("v-schema").innerHTML = schemaTekst(termen);
   vEl("v-vgl-regel").style.visibility = S.toon >= 2 ? "visible" : "hidden";
@@ -871,7 +887,7 @@ function spelVraag() {
   q = { R, stap: 1, poging: 0, fout: false, nul: false, klaar: false, kaarten,
         vakken: { l: R.l.map(() => ({ kaart: null, t: null })), r: R.r.map(() => ({ kaart: null, t: null })) },
         gekozen: null, termen: null, keuze: [], opties: [], coef: [], markeer: {} };
-  sEl("s-zin").innerHTML = R.zin;
+  sEl("s-zin").innerHTML = zinMetFormules(R, R.zin);
   stapTonen();
 }
 
@@ -885,7 +901,7 @@ function stapTonen() {
         "Sleep een kaartje naar een vak, of tik op een kaartje en dan op een vak. Tik op een vak om het terug te leggen.",
         "Kies de toestand: (s) vast, (l) vloeibaar, (g) gas, (aq) opgelost in water."],
     2: ["Kies bij elke stof de goede formule.",
-        "Metaal: alleen het symbool. Zout: ladingen samen 0. Moleculaire stof: mono = 1, di = 2, tri = 3."],
+        "Metaal: alleen het symbool. Zout: ladingen samen 0, of de formule staat in de zin. Moleculaire stof: mono = 1, di = 2, tri = 3."],
     3: ["Verander met ▲ en ▼ de coëfficiënten (formules blijven hetzelfde): links en rechts evenveel atomen van elke soort, met de kleinste gehele getallen.",
         telUitleg()]
   }[q.stap];
@@ -1049,13 +1065,15 @@ function afleiders(f) {
     if (sym === "O") uit.push({ f: "O3", waarom: "O₃ is ozon, een andere stof dan zuurstof.", hint: "Welke elementen bestaan uit moleculen van twee atomen?" });
     verwar(sym).forEach(v => uit.push({ f: v.x + "2", waarom: v.waarom, hint: v.hint }));
   } else if (s === "zout") {
-    const [[m, a], [x, b]] = parse(f), [qm, qx] = STOFFEN[f].ionen;
+    const [[m, a], [x, b]] = parse(f), [qm, qx] = STOFFEN[f].ionen, gegeven = formuleGegeven(f);
     const maak = (p, r) => m + (p > 1 ? p : "") + x + (r > 1 ? r : "");
     const opties = [[1, 1], [b, a], [a, b + 1], [a + 1, b], [1, 2], [2, 1], [1, 3], [3, 1]];
     opties.forEach(([p, r]) => {
       const g = maak(p, r);
       if (g === f || uit.some(u => u.f === g)) return;
-      uit.push({ f: g, waarom: `In ${toon(g)} zitten ${p} ${m}${SUP[qm]} en ${r} ${x}${SUP[qx]}: samen ${p * qm}+ en ${r * -qx}−. De ladingen heffen elkaar niet op.`, hint: `Welke ionen zitten in ${N}, en welke lading hebben ze? De ladingen moeten samen 0 zijn.` });
+      uit.push(gegeven
+        ? { f: g, waarom: `In de zin staat een andere formule voor ${N}.`, hint: "Kijk goed naar de formule in de zin." }
+        : { f: g, waarom: `In ${toon(g)} zitten ${p} ${m}${SUP[qm]} en ${r} ${x}${SUP[qx]}: samen ${p * qm}+ en ${r * -qx}−. De ladingen heffen elkaar niet op.`, hint: `Welke ionen zitten in ${N}, en welke lading hebben ze? De ladingen moeten samen 0 zijn.` });
     });
   } else {
     Object.entries(STOFFEN[f].fout).forEach(([g, w]) => uit.push({ f: g, waarom: w, hint: /in de zin/.test(STOFFEN[f].uitleg) ? "Kijk goed naar de formule in de zin." : "Let op de voorvoegsels: mono = 1, di = 2, tri = 3." }));
@@ -1067,6 +1085,7 @@ function formuleUitleg(f) {
   if (s === "metaal") return `${N} is een metaal: je schrijft alleen het symbool ${toon(f)}.`;
   if (s === "atoom") return `${N} schrijf je met alleen het symbool ${toon(f)}.`;
   if (s === "twee") return `${N} bestaat uit moleculen van twee atomen: ${toon(f)}.`;
+  if (s === "zout" && formuleGegeven(f)) return `De formule van ${naamVan(f)} staat in de zin: ${toon(f)}.`;
   if (s === "zout") {
     const [[m, a], [x, b]] = parse(f), [qm, qx] = STOFFEN[f].ionen;
     return `${N} is een zout van ${m}${SUP[qm]} en ${x}${SUP[qx]}: ${a} × ${qm}+ en ${b} × ${-qx}− heffen elkaar op, dus ${toon(f)}.`;
@@ -1240,6 +1259,7 @@ REACTIES.forEach(R => {
   termen.forEach(([f]) => { if (!STOFFEN[f]) console.error("Onbekende stof", f, R.id); });
   if (R.k.length !== termen.length || !klopt(telAtomen(termen, R.k)) || R.k.reduce(ggd) !== 1) console.error("Reactie klopt niet", R.id);
   R.nep.forEach(n => { if (!NEP[n]) console.error("Onbekende afleider", n); });
+  zinMetFormules(R, R.zin);
 });
 VOORBEELDEN.forEach(V => { const st = maakStappen(V); if (!klopt(telAtomen(termenVan(REACTIE[V.id]), st.at(-1).coef))) console.error("Voorbeeld eindigt niet kloppend", V.id); });
 

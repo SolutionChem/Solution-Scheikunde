@@ -292,8 +292,8 @@ const MOL = {
 const ZAND = [[-22, -6], [-14, -20], [4, -23], [19, -13], [23, 4], [13, 20], [-6, 22], [-20, 12]];
 /* soort → tekening; r = straal voor botsingen */
 const SOORT = {
-  water:   { r: 11, ico: 18, teken(g) { molecuul(g, "water", 1); } },
-  ethanol: { r: 17, ico: 26, teken(g) { molecuul(g, "ethanol", .8); } },
+  water:   { r: 15, ico: 24, teken(g) { molecuul(g, "water", 1.36); } },
+  ethanol: { r: 22, ico: 33, teken(g) { molecuul(g, "ethanol", 1.04); } },
   plus:    { r: 11, teken(g) { ionTeken(g, 11, "#3fa55b", "#23733a", "Na⁺"); } },
   min:     { r: 15, teken(g) { ionTeken(g, 15, "#e0574a", "#9b2a20", "Cl⁻"); } },
   zand:    { r: 22, teken(g) {
@@ -354,15 +354,17 @@ function icoon(soort, cls = "ico") {
 /* ---------- beweging op microniveau ----------
    D: bewegende deeltjes, S: vaste deeltjes (filtervezels, kool, blad).
    p.zw = zwaartekracht, p.vast = zit vast, p.uit = vliegt weg als gas (botst niet). */
+function ruilPlek(a, b, duur) {                    // twee buren ruilen van plek (in een boogje langs elkaar heen)
+  const kant = Math.random() < .5 ? 1 : -1;
+  a.wissel = { x0: a.x, y0: a.y, x1: b.x, y1: b.y, t: 0, kant, r: a.r + b.r, duur };
+  b.wissel = { x0: b.x, y0: b.y, x1: a.x, y1: a.y, t: 0, kant, r: a.r + b.r, duur };
+}
+const RUIS = .35;                                  // sterkte van de willekeurige duwtjes: rustig trillen, niet stuiteren
 const ZWAAR = { zand: 1, cel: 1, vet: 1 };          // korrels en cellen ruilen niet van plek met moleculen
 function fysica(D, S, vak, dt, o = {}) {
   if (dt <= 0) return;
-  const K = o.ruis ?? 2200, demp = Math.exp(-4 * dt);
-  const ruil = (a, b, duur) => {
-    const kant = Math.random() < .5 ? 1 : -1;
-    a.wissel = { x0: a.x, y0: a.y, x1: b.x, y1: b.y, t: 0, kant, r: a.r + b.r, duur };
-    b.wissel = { x0: b.x, y0: b.y, x1: a.x, y1: a.y, t: 0, kant, r: a.r + b.r, duur };
-  };
+  const K = (o.ruis ?? 2200) * RUIS, demp = Math.exp(-4 * dt);
+  const ruil = ruilPlek;
   const los = p => !p.vast && !p.uit && !p.wissel && !p.spook;
   if (o.wissel) {                                   // in een vloeistof schuiven buren langs elkaar heen
     D.wacht = (D.wacht || 0) - dt;
@@ -550,10 +552,10 @@ const mFiltreren = {
     this.dr = [];
     const M = kader({ x: 210, y: 266, r: 15 });
     this.S = [];
-    for (let x = MK.x0 + 27; x < MK.x1; x += 54) { const v = deeltje(M.g, "vezel", x, 262); v.r = 13; this.S.push(v); }
+    for (let x = MK.x0 + 31; x < MK.x1; x += 62) { const v = deeltje(M.g, "vezel", x, 262); v.r = 13; this.S.push(v); }   // gaatjes: groter dan een watermolecuul, kleiner dan een zandkorrel
     this.D = [];
-    const zand = [[520, 120], [610, 180], [700, 100], [790, 170], [840, 90], [560, 215]];
-    vul(M.g, this.D, { x0: MK.x0, y0: 70, x1: MK.x1, y1: 246 }, 22.5, (x, y) => zand.some(([a, b]) => Math.hypot(x - a, y - b) < 32) ? null : "water");
+    const zand = [[520, 110], [640, 200], [720, 95], [810, 165], [560, 215], [700, 150]];   // verspreid door het water (suspensie)
+    vul(M.g, this.D, { x0: MK.x0, y0: MK.y0, x1: MK.x1, y1: 246 }, 31, (x, y) => zand.some(([a, b]) => Math.hypot(x - a, y - b) < 36) ? null : "water");
     for (const [x, y] of zand) { const p = deeltje(M.g, "zand", x, y); p.vh *= .3; this.D.push(p); }
     this.mRes = label(M.boven, 480, 74, "boven het filter", "start", "lab-m");
     this.mFil = label(M.boven, 480, MK.y1 - 10, "filtraat", "start", "lab-m");
@@ -561,8 +563,10 @@ const mFiltreren = {
   },
   stap(dt) {
     const t = this.t, aan = t > 0;
-    for (const p of this.D) p.zw = p.soort === "zand" ? (aan ? 700 : 0) : (aan ? 420 : 260);
-    fysica(this.D, this.S, { x0: MK.x0, y0: 30, x1: MK.x1, y1: aan ? MK.y1 : 246 }, dt, { ruis: 2000, wissel: 3 });
+    // vóór het gieten zweven de zandkorrels tussen de watermoleculen (geen zwaartekracht, anders duwt het water het zand omhoog)
+    for (const p of this.D) p.zw = aan ? (p.soort === "zand" ? 700 : 420) : 0;
+    fysica(this.D, this.S, { x0: MK.x0, y0: MK.y0, x1: MK.x1, y1: aan ? MK.y1 : 246 }, dt, { ruis: 2000, wissel: 3 });
+    for (const p of this.D) if (p.soort === "zand" && p.y > 230) p.y = 230;   // een zandkorrel is te groot voor de gaatjes: hij blijft op het filter
     this.D.forEach(zet);
     // macro
     const xl = y => 104 + (y - 146) * .7, xr = y => 316 - (y - 146) * .7;
@@ -601,7 +605,7 @@ const mBezinken = {
     const M = kader({ x: 210, y: 452, r: 24 });
     this.S = []; this.D = [];
     const zand = [[510, 90], [620, 140], [740, 80], [840, 150], [560, 230], [690, 250], [810, 280], [500, 350], [630, 370], [760, 390], [850, 440], [560, 470]];
-    vul(M.g, this.D, { x0: MK.x0, y0: MK.y0, x1: MK.x1, y1: MK.y1 }, 24, (x, y) => zand.some(([a, b]) => Math.hypot(x - a, y - b) < 33) ? null : "water");
+    vul(M.g, this.D, { x0: MK.x0, y0: MK.y0, x1: MK.x1, y1: MK.y1 }, 32, (x, y) => zand.some(([a, b]) => Math.hypot(x - a, y - b) < 37) ? null : "water");
     for (const [x, y] of zand) { const p = deeltje(M.g, "zand", x, y); p.vh *= .3; this.D.push(p); }
     maak("rect", { x: MK.x0, y: MK.y1 - 6, width: MK.x1 - MK.x0, height: 6, fill: "#2c5687" }, M.g);
     label(M.boven, 870, MK.y1 - 14, "bodem van het bekerglas", "end", "lab-m");
@@ -653,7 +657,7 @@ const mCentrifugeren = {
     const M = kader({ x: 210, y: 440, r: 20 }, "#fdf6dc");
     this.S = []; this.D = [];
     const cellen = [[520, 100], [650, 140], [790, 90], [560, 220], [720, 250], [840, 300], [600, 370], [760, 400], [500, 460], [680, 490], [830, 470]];
-    vul(M.g, this.D, { x0: MK.x0, y0: MK.y0, x1: MK.x1, y1: MK.y1 }, 24, (x, y) => cellen.some(([a, c]) => Math.hypot(x - a, y - c) < 34) ? null : "water");
+    vul(M.g, this.D, { x0: MK.x0, y0: MK.y0, x1: MK.x1, y1: MK.y1 }, 32, (x, y) => cellen.some(([a, c]) => Math.hypot(x - a, y - c) < 38) ? null : "water");
     for (const [x, y] of cellen) { const p = deeltje(M.g, "cel", x, y); p.vh *= .4; this.D.push(p); }
     maak("line", { x1: 858, y1: 110, x2: 858, y2: 470, stroke: "#2c5687", "stroke-width": 3, "marker-end": "url(#pijl)" }, M.boven);
     label(M.boven, 848, 100, "naar de bodem", "end", "lab-m");
@@ -693,7 +697,7 @@ const mDestilleren = {
   teksten: [
     [0, `Wijn is een mengsel van vooral water en ethanol (alcohol), met wat kleur- en smaakstoffen. Je verwarmt de wijn in een kolf.`],
     [1.5, `Ethanol kookt bij 78 °C, water bij 100 °C. Ethanolmoleculen trekken elkaar minder sterk aan dan watermoleculen. Aan het oppervlak laten ze daardoor makkelijker los: ze verdampen.`],
-    [8, `In de <b>koeler</b> koelt de damp af: de moleculen komen weer dicht bij elkaar, de damp <b>condenseert</b> (onderste vlak). Dit <b>destillaat</b> is vooral ethanol, met een beetje water.`],
+    [8, `In de <b>koeler</b> koelt de damp af: de moleculen komen weer dicht bij elkaar, de damp <b>condenseert</b> (bovenste vlak). Dit <b>destillaat</b> is vooral ethanol, met een beetje water.`],
     [14.5, `De kleurstoffen en de meeste watermoleculen blijven in de kolf: het <b>residu</b>. Destilleren berust op een verschil in <b>kookpunt</b>.`],
     [21, `<b>Waarom destilleren?</b> Zo scheid je vloeistoffen, of vang je een vloeistof op uit een oplossing, zoals zuiver water uit zeewater. Het kost wel veel energie.`]
   ],
@@ -757,15 +761,15 @@ const mDestilleren = {
     lijntje(g, 160, 340, 172, 346);
     this.lRes = label(g, 176, 352, "kolf met wijn", "start", "lab");
     this.dg = maak("g", {}, g);
-    // twee vlakken: boven de kolf (verdampen), onder de erlenmeyer (condenseren)
-    this.K1 = { x0: MK.x0, y0: MK.y0, x1: MK.x1, y1: 282 }; this.K2 = { x0: MK.x0, y0: 300, x1: MK.x1, y1: MK.y1 };
+    // twee vlakken: onder de kolf (verdampen), boven de erlenmeyer (condenseren)
+    this.K1 = { x0: MK.x0, y0: 298, x1: MK.x1, y1: MK.y1 }; this.K2 = { x0: MK.x0, y0: MK.y0, x1: MK.x1, y1: 280 };
     const M = kader({ x: 115, y: 330, r: 15 }, "#fbfdff", this.K1, 0);
     this.M2 = kader({ x: ex, y: 500, r: 13 }, "#fbfdff", this.K2, 1);
     this.S = []; this.D = []; this.D2 = []; this.onderweg = [];
-    vul(M.g, this.D, { x0: MK.x0, y0: 168, x1: MK.x1, y1: this.K1.y1 }, 25, () => { const r = Math.random(); return r < .3 ? "ethanol" : r < .36 ? "kleur" : "water"; });
-    label(M.boven, 480, 72, "kolf: de wijn verdampt", "start", "lab-m");
-    label(M.boven, 870, 72, "damp", "end", "lab-m");
-    label(this.M2.boven, 480, 322, "erlenmeyer: de damp condenseert", "start", "lab-m");
+    vul(M.g, this.D, { x0: MK.x0, y0: this.K1.y1 - 120, x1: MK.x1, y1: this.K1.y1 }, 33, () => { const r = Math.random(); return r < .3 ? "ethanol" : r < .38 ? "kleur" : "water"; });
+    label(M.boven, 480, this.K1.y0 + 22, "kolf: de wijn verdampt", "start", "lab-m");
+    label(M.boven, 870, this.K1.y0 + 22, "damp", "end", "lab-m");
+    label(this.M2.boven, 480, this.K2.y0 + 22, "erlenmeyer: de damp condenseert", "start", "lab-m");
   },
   stap(dt) {
     const t = this.t, aan = t > 0;
@@ -779,7 +783,7 @@ const mDestilleren = {
     }
     const ys = this.D2.filter(p => !p.uit).map(p => p.y).sort((a, b) => a - b), opp = ys.length > 3 ? ys[3] : this.K2.y1;
     for (const p of this.D2) if (p.damp && p.y > opp - p.r - 6) { p.uit = false; p.damp = false; p.vy = 30; }   // condenseren: in de vloeistof
-    fysica(this.D, this.S, this.K1, dt, { ruis: aan ? 2600 : 1900, wissel: 14, meng: "ethanol" });
+    fysica(this.D, this.S, this.K1, dt, { ruis: aan ? 2600 : 1900, wissel: aan ? 8 : 2, meng: aan ? "ethanol" : null });
     fysica(this.D2, this.S, this.K2, dt, { ruis: 1900, wissel: 3 });
     this.D.forEach(zet); this.D2.forEach(zet);
     const T = 20 + 58 * tussen(t, 0, 1.4);
@@ -801,7 +805,7 @@ const mExtraheren = {
   legenda: [["water", "watermolecuul"], ["smaak", "kleur- of smaakstofmolecuul"], ["blad", "stukje blad (lost niet op)"]],
   teksten: [
     [0, `Thee zetten: je hangt een zakje met theeblaadjes in heet water.`],
-    [1.5, `In de blaadjes zitten kleur- en smaakstoffen. Die <b>lossen goed op</b> in heet water: ze raken los van het blad en verspreiden zich tussen de watermoleculen.`],
+    [1.5, `Het hete water komt ook in het zakje, tussen de blaadjes. In de blaadjes zitten kleur- en smaakstoffen. Die <b>lossen goed op</b> in heet water: ze raken los van het blad en verspreiden zich tussen de watermoleculen.`],
     [8, `De rest van het blad lost niet op en blijft in het zakje. Het water heet hier het <b>extractiemiddel</b>; de oplossing die je krijgt het <b>extract</b>.`],
     [14.5, `Extraheren berust op een verschil in <b>oplosbaarheid</b>: de stof die je wilt hebben lost goed op in het extractiemiddel, de rest niet. Het zakje werkt als filter.`],
     [21, `<b>Waarom extraheren?</b> Zo haal je een stof uit een vaste stof, zoals koffie uit gemalen koffiebonen of suiker uit suikerbieten.`]
@@ -822,29 +826,45 @@ const mExtraheren = {
     label(g, 205, 60, "theezakje in heet water", "middle", "lab");
     this.lExt = label(g, 205, 506, "extract: thee", "middle", "lab");
     const M = kader({ x: 204, y: 300, r: 15 });
-    this.S = []; this.D = []; this.losT = [];
-    for (let c = 0; c < 3; c++) for (let r = 0; r < 11; r++) this.S.push(deeltje(M.g, "blad", 495 + c * 42, 76 + r * 42));
-    maak("line", { x1: 618, y1: MK.y0, x2: 618, y2: MK.y1, stroke: "#b4aa90", "stroke-width": 3, "stroke-dasharray": "3 6" }, M.g);
-    const vak = { x0: 620, y0: MK.y0, x1: MK.x1, y1: MK.y1 };
-    vul(M.g, this.D, vak, 24, () => "water");
+    // links het zakje: stukjes blad met water ertussen; de wand van het zakje (stippellijn) laat water en opgeloste stoffen door
+    this.wand = 640;
+    maak("rect", { x: MK.x0, y: MK.y0, width: this.wand - MK.x0, height: MK.y1 - MK.y0, fill: "#f4ecd6", opacity: .75 }, M.g);
+    this.S = []; this.D = [];
+    const blad = [];
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 2; c++) blad.push([512 + c * 84, 92 + r * 80 + (c ? 40 : 0)]);
+    for (const [x, y] of blad) if (y < MK.y1 - 20) this.S.push(deeltje(M.g, "blad", x, y));
+    maak("line", { x1: this.wand, y1: MK.y0, x2: this.wand, y2: MK.y1, stroke: "#b4aa90", "stroke-width": 3, "stroke-dasharray": "3 7" }, M.g);
+    // kleur- en smaakstoffen zitten aan het blad vast
     this.kleur = [];
-    for (let r = 0; r < 10; r++) {                     // smaakstoffen aan en in het blad
-      const p = deeltje(M.g, "smaak", r % 2 ? 600 : 558, 97 + r * 42); p.vast = true; p.spook = true; p.vak = vak;
-      p.los = 1.6 + (r % 2 ? r * .45 : 4 + r * .9); this.kleur.push(p); this.D.push(p);
-    }
-    this.vak = vak;
-    label(M.boven, 480, 76, "blad", "start", "lab-m");
-    label(M.boven, 870, 76, "heet water", "end", "lab-m");
-    label(M.boven, 612, MK.y1 - 10, "zakje", "end", "lab-m");
+    this.S.forEach((b, k) => {
+      const p = deeltje(M.g, "smaak", b.x + 33, b.y + (k % 2 ? 14 : -14)); p.vast = true;
+      p.los = 1.6 + mix([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])[k] * .8 + rnd(0, .4); this.kleur.push(p); this.D.push(p);
+    });
+    const bezet = (x, y) => this.S.some(b => Math.hypot(x - b.x, y - b.y) < 37) || this.kleur.some(q => Math.hypot(x - q.x, y - q.y) < 31);
+    vul(M.g, this.D, MK, 32, (x, y) => bezet(x, y) ? null : "water");
+    this.vak = MK;
+    label(M.boven, 480, 72, "in het zakje: blad en water", "start", "lab-m");
+    label(M.boven, 870, 72, "heet water", "end", "lab-m");
+    label(M.boven, this.wand - 6, MK.y1 - 10, "wand van het zakje", "end", "lab-m");
   },
   stap(dt) {
     const t = this.t, aan = t > 0;
     for (const p of this.kleur) {
-      if (p.vast && aan && t >= p.los) { p.vast = false; p.ax = 900; }
-      if (p.spook && p.x > 640) { p.spook = false; p.ax = 0; }
+      if (p.vast && aan && t >= p.los) { p.vast = false; p.stap = 0; }
+      // losgeraakt: schuift tussen de watermoleculen door, het zakje uit (plekken ruilen met een buur verderop)
+      if (!p.vast && !p.wissel && p.x < this.wand + 40 && (p.stap -= dt) <= 0) {
+        p.stap = .55;
+        let best = null, bs = -1e9;
+        for (const b of this.D) {
+          if (b.soort !== "water" || b.wissel) continue;
+          const dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy);
+          if (d > (p.r + b.r) * 1.5 || dx <= 0) continue;
+          const sc = dx - Math.abs(dy) * .5; if (sc > bs) { bs = sc; best = b; }
+        }
+        if (best) ruilPlek(p, best, .5);
+      }
     }
-    fysica(this.D, this.S, this.vak, dt, { ruis: 2700, wissel: 14, meng: "smaak" });
-    for (const p of this.kleur) if (p.spook && !p.vast) p.x = Math.max(p.x, 540);
+    fysica(this.D, this.S, this.vak, dt, { ruis: 2700, wissel: 6, meng: t > 1.6 ? "smaak" : null });
     this.D.forEach(zet);
     const f = tussen(t, 1.5, 22);
     this.thee.setAttribute("opacity", (.62 * tussen(t, 4, 22)).toFixed(2));
@@ -899,9 +919,9 @@ const mAdsorberen = {
         const x = cx + (c + (r % 2 ? .5 : 0)) * 24, y = cy + r * 21;
         if (Math.hypot(x - cx, y - cy) < R - 6) this.S.push(deeltje(M.g, "kool", x, y));
       }
-    const inKorrel = (x, y) => this.korrels.some(([cx, cy, R]) => Math.hypot(x - cx, y - cy) < R + 10);
+    const inKorrel = (x, y) => this.korrels.some(([cx, cy, R]) => Math.hypot(x - cx, y - cy) < R + 14);
     this.inKorrel = inKorrel;
-    vul(M.g, this.D, MK, 24, (x, y) => inKorrel(x, y) ? null : Math.random() < .08 ? "kleur" : "water");
+    vul(M.g, this.D, MK, 32, (x, y) => inKorrel(x, y) ? null : Math.random() < .12 ? "kleur" : "water");
     this.kleur = this.D.filter(p => p.soort === "kleur");
     label(M.boven, 480, 72, "korrel actieve kool", "start", "lab-m");
     label(M.boven, 870, MK.y1 - 10, "korrel actieve kool", "end", "lab-m");
@@ -973,7 +993,7 @@ const mIndampen = {
     this.S = []; this.D = [];
     const ionen = [];
     for (let i = 0; i < 16; i++) ionen.push([500 + (i % 8) * 50 + rnd(-6, 6), 320 + Math.floor(i / 8) * 110 + rnd(-10, 10), i % 2 ? "min" : "plus"]);
-    vul(M.g, this.D, { x0: MK.x0, y0: 250, x1: MK.x1, y1: MK.y1 - 6 }, 24, (x, y) => ionen.some(([a, b]) => Math.hypot(x - a, y - b) < 22) ? null : "water");
+    vul(M.g, this.D, { x0: MK.x0, y0: 250, x1: MK.x1, y1: MK.y1 - 6 }, 32, (x, y) => ionen.some(([a, b]) => Math.hypot(x - a, y - b) < 27) ? null : "water");
     for (const [x, y, s] of ionen) this.D.push(deeltje(M.g, s, x, y));
     this.ionen = this.D.filter(p => p.soort !== "water");
     maak("rect", { x: MK.x0, y: MK.y1 - 6, width: MK.x1 - MK.x0, height: 6, fill: "#2c5687" }, M.g);
@@ -1014,7 +1034,7 @@ const mIndampen = {
   }
 };
 
-const METHODEN = [mFiltreren, mBezinken, mCentrifugeren, mDestilleren, mExtraheren, mAdsorberen, mIndampen];
+const METHODEN = [mFiltreren, mBezinken, mCentrifugeren, mIndampen, mDestilleren, mExtraheren, mAdsorberen];
 
 /* ===================================================================== OVERZICHT */
 const OVERZICHT = {

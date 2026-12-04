@@ -13,7 +13,7 @@ window.SOLUTION = {
   /* Versie van de materialen. Verhoog dit (bijv. de datum) als je een animatie of
      simulatie in materialen/ hebt aangepast: browsers laden dan zeker de nieuwe versie
      in plaats van een oude uit hun geheugen (cache). */
-  versie: "2026-12-04n",
+  versie: "2026-12-04o",
 
   /* Soorten materiaal. Je kunt hier zelf soorten aan toevoegen. */
   typen: {
@@ -228,7 +228,7 @@ window.SOLUTION = {
                 {
                   id: "scheiden-macro-micro",
                   titel: "Macro en micro",
-                  tekst: "Filtreren, bezinken, centrifugeren, destilleren, extraheren, adsorberen en indampen: bekijk het voorbeeld (bijv. thee zetten) naast de deeltjes, met de uitleg waarom je de methode gebruikt."
+                  tekst: "Filtreren, bezinken, centrifugeren, indampen, destilleren, extraheren en adsorberen: bekijk het voorbeeld (bijv. thee zetten) naast de deeltjes, met de uitleg waarom je de methode gebruikt."
                 },
                 {
                   id: "scheiden-overzicht",

@@ -40,8 +40,8 @@ materialen/           Eigen animaties en bestanden, per leerjaar en hoofdstuk
                           (zout: rooster, bros, geleiding · metaal: geleiding, vervormen · moleculair: krachten);
                           &verdieping=1 zet de verdieping bij moleculaire stoffen (en in het spel) meteen aan
   3hv/h3/scheidingsmethoden/  Simulatie: zeven scheidingsmethoden, macro- en microniveau naast elkaar, met overzicht en spel (§3.4);
-                          ?tab=methode|overzicht|spel opent dat tabblad, &deel=filtreren|bezinken|centrifugeren|destilleren|
-                          extraheren|adsorberen|indampen opent die methode
+                          ?tab=methode|overzicht|spel opent dat tabblad, &deel=filtreren|bezinken|centrifugeren|indampen|
+                          destilleren|extraheren|adsorberen opent die methode
   3hv/h4/reactievergelijkingen/  Simulatie met spel: van zin via reactieschema naar kloppende reactievergelijking (§4.1);
                           ?tab=stappen|spel opent dat tabblad, &voorbeeld=roest|waterstof|magnesium|natriumchloride|
                           ammoniak|methaan|waterstofperoxide|propaan opent dat voorbeeld. &tellen=1 zet in het spel "Atomen

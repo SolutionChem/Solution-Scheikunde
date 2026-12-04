@@ -158,6 +158,18 @@
   .stapkop span.nu { background: var(--navy2); color: #fff; }
   .stapkop span.af { background: #e9f7ef; color: var(--goed); }
 
+  /* schakelaar, zoals "Toon het periodiek systeem" in Bouw een molecuul */
+  .schakelaar { display: flex; align-items: center; gap: 12px; margin-top: 12px; cursor: pointer; font-weight: 600; font-size: .92rem; position: relative; }
+  .schakelaar input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .schakelaar .baan { width: 46px; height: 26px; border-radius: 99px; background: #b8c4d4; position: relative; transition: background .15s; flex: 0 0 auto; }
+  .schakelaar .baan::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .schakelaar input:checked + .baan { background: var(--goed); }
+  .schakelaar input:checked + .baan::after { left: 23px; }
+  .schakelaar input:focus-visible + .baan { outline: 3px solid #9cc3f0; outline-offset: 2px; }
+  .start-spel .schakelaar { margin: 0 0 6px; }
+  .start-spel .klein { font-size: .88rem; color: var(--zacht); margin: 0 0 16px; }
+  .zelf-tellen { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--licht); font-size: .92rem; color: var(--zacht); }
+
   /* stap 1: reactieschema bouwen */
   .bouw { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 8px; padding: 12px 8px;
           background: var(--licht); border-radius: 10px; touch-action: none; }
@@ -269,6 +281,8 @@
         <li>Alle stappen in één keer goed: <b>2 punten</b>. Goed bij de tweede keer: <b>1 punt</b>.</li>
         <li>Een stap twee keer fout: 0 punten. Je ziet dan het goede antwoord met uitleg en maakt de reactie verder af.</li>
       </ul>
+      <label class="schakelaar"><input type="checkbox" class="tel-aan"><span class="baan" aria-hidden="true"></span>Atomen automatisch tellen</label>
+      <p class="klein">Staat deze schakelaar aan, dan telt het spel bij stap 3 de atomen links en rechts voor je. Uit: je telt zelf. Je kunt hem tijdens het spel ook nog aan- of uitzetten.</p>
       <button class="groot-knop" id="s-begin">Start</button>
     </div>
     <div class="kaart resultaat" id="s-resultaat" hidden></div>
@@ -294,6 +308,7 @@
             <div class="knoppen" style="margin-top:0">
               <button class="hoofd" id="s-controleer">Controleer</button>
             </div>
+            <label class="schakelaar"><input type="checkbox" class="tel-aan"><span class="baan" aria-hidden="true"></span>Atomen automatisch tellen</label>
           </div>
           <div class="kaart uitleg">
             <h2>Feedback</h2>
@@ -564,6 +579,21 @@ function soort(f) {
   if (p.length === 1 && p[0][1] === 2) return "twee";
   return "molecuul";
 }
+// Leerlingen stellen alleen verhoudingsformules op van zouten met ionen uit groep 1, 2, 15, 16 en 17, en met Al³⁺.
+// Bij andere zouten (Romeinse cijfers, zoals ijzer(III)oxide, en ook Zn, Ag) staat de formule in de zin.
+const ZELF_OPSTELLEN = ["Li", "Na", "K", "Mg", "Ca", "Al"];
+const formuleGegeven = f => soort(f) === "zout" && !ZELF_OPSTELLEN.includes(parse(f)[0][0]);
+// zet "(formule)" achter de eerste keer dat de naam van zo'n zout in de zin staat
+function zinMetFormules(R, zin) {
+  termenVan(R).forEach(([f]) => {
+    if (!formuleGegeven(f)) return;
+    const i = zin.toLowerCase().indexOf(naamVan(f).toLowerCase());
+    if (i < 0) return console.error("Naam niet in de zin", f, R.id);
+    const eind = i + naamVan(f).length;
+    if (!zin.slice(eind).startsWith(" (")) zin = zin.slice(0, eind) + ` (${toon(f)})` + zin.slice(eind);
+  });
+  return zin;
+}
 const deeltjeWoord = (f, n = 1) => ({ zout: meervoud(n, "formule-eenheid", "formule-eenheden"), metaal: meervoud(n, "atoom", "atomen"), atoom: meervoud(n, "atoom", "atomen") }[soort(f)] || meervoud(n, "molecuul", "moleculen"));
 
 // telling van de atomen: { sym: [links, rechts] } in de volgorde waarin ze voorkomen
@@ -729,6 +759,7 @@ function maakStappen(V) {
     if (s === "metaal") return `${N} is een metaal: je schrijft alleen het symbool ${toon(f)}.`;
     if (s === "atoom") return `${N} schrijf je met alleen het symbool ${toon(f)}.`;
     if (s === "twee") return `${N} bestaat uit moleculen ${toon(f)}.`;
+    if (s === "zout" && formuleGegeven(f)) return `${N} is een zout; de formule staat in de zin: ${toon(f)}.`;
     if (s === "zout") { const [[m, a], [x, b]] = parse(f), [qm, qx] = STOFFEN[f].ionen; return `${N} is een zout van ${m}${SUP[qm]} en ${x}${SUP[qx]}: ${toon(f)}.`; }
     return STOFFEN[f].uitleg.replace(/^De formule van (\S+) staat in de zin: /, (m, nm) => `${hoofdletter(nm)}: `);
   });
@@ -761,7 +792,7 @@ function vKies(id) {
 }
 function vRender() {
   const S = vs.stappen[vs.i], termen = vs.termen;
-  vEl("v-zin").innerHTML = `${vs.v.zin || vs.R.zin}<span class="vraag">Geef het reactieschema en de reactievergelijking, inclusief toestandsaanduidingen, van deze reactie.</span>`;
+  vEl("v-zin").innerHTML = `${zinMetFormules(vs.R, vs.v.zin || vs.R.zin)}<span class="vraag">Geef het reactieschema en de reactievergelijking, inclusief toestandsaanduidingen, van deze reactie.</span>`;
   vEl("v-schema-regel").style.visibility = S.toon >= 1 ? "visible" : "hidden";
   vEl("v-schema").innerHTML = schemaTekst(termen);
   vEl("v-vgl-regel").style.visibility = S.toon >= 2 ? "visible" : "hidden";
@@ -823,7 +854,8 @@ vKeuze.addEventListener("change", () => vKies(vKeuze.value));
    Per stap twee keer controleren. Alles in één keer goed = 2 punten; goed na een tweede poging = 1 punt;
    een stap twee keer fout = 0 punten (de leerling ziet het goede antwoord en maakt de reactie af). */
 const sEl = id => document.getElementById(id);
-const sp = { ronde: [], i: 0, punten: [], gehad: new Set() };
+// tellen: atomen automatisch tellen in stap 3 (standaard uit: de leerling telt zelf; ?tellen=1 zet hem aan)
+const sp = { ronde: [], i: 0, punten: [], gehad: new Set(), tellen: params.get("tellen") === "1" };
 let q = null;   // huidige vraag
 const STAPNAMEN = ["Reactieschema", "Formules", "Kloppend maken"];
 const MAXCOEF = 12;
@@ -855,7 +887,7 @@ function spelVraag() {
   q = { R, stap: 1, poging: 0, fout: false, nul: false, klaar: false, kaarten,
         vakken: { l: R.l.map(() => ({ kaart: null, t: null })), r: R.r.map(() => ({ kaart: null, t: null })) },
         gekozen: null, termen: null, keuze: [], opties: [], coef: [], markeer: {} };
-  sEl("s-zin").innerHTML = R.zin;
+  sEl("s-zin").innerHTML = zinMetFormules(R, R.zin);
   stapTonen();
 }
 
@@ -869,9 +901,9 @@ function stapTonen() {
         "Sleep een kaartje naar een vak, of tik op een kaartje en dan op een vak. Tik op een vak om het terug te leggen.",
         "Kies de toestand: (s) vast, (l) vloeibaar, (g) gas, (aq) opgelost in water."],
     2: ["Kies bij elke stof de goede formule.",
-        "Metaal: alleen het symbool. Zout: ladingen samen 0. Moleculaire stof: mono = 1, di = 2, tri = 3."],
-    3: ["Verander met ▲ en ▼ het aantal deeltjes (de coëfficiënt); de formules blijven hetzelfde.",
-        "Links en rechts evenveel atomen van elke soort, met de kleinste gehele getallen."]
+        "Metaal: alleen het symbool. Zout: ladingen samen 0, of de formule staat in de zin. Moleculaire stof: mono = 1, di = 2, tri = 3."],
+    3: ["Verander met ▲ en ▼ de coëfficiënten (formules blijven hetzelfde): links en rechts evenveel atomen van elke soort, met de kleinste gehele getallen.",
+        telUitleg()]
   }[q.stap];
   sEl("s-uitleg").innerHTML = uitleg.map(u => `<li>${u}</li>`).join("");
   zetFeedback("", { 1: "Bouw het reactieschema en klik dan op <b>Controleer</b>.", 2: "Kies de formules en klik dan op <b>Controleer</b>.", 3: "Maak de vergelijking kloppend en klik dan op <b>Controleer</b>." }[q.stap]);
@@ -1033,13 +1065,15 @@ function afleiders(f) {
     if (sym === "O") uit.push({ f: "O3", waarom: "O₃ is ozon, een andere stof dan zuurstof.", hint: "Welke elementen bestaan uit moleculen van twee atomen?" });
     verwar(sym).forEach(v => uit.push({ f: v.x + "2", waarom: v.waarom, hint: v.hint }));
   } else if (s === "zout") {
-    const [[m, a], [x, b]] = parse(f), [qm, qx] = STOFFEN[f].ionen;
+    const [[m, a], [x, b]] = parse(f), [qm, qx] = STOFFEN[f].ionen, gegeven = formuleGegeven(f);
     const maak = (p, r) => m + (p > 1 ? p : "") + x + (r > 1 ? r : "");
     const opties = [[1, 1], [b, a], [a, b + 1], [a + 1, b], [1, 2], [2, 1], [1, 3], [3, 1]];
     opties.forEach(([p, r]) => {
       const g = maak(p, r);
       if (g === f || uit.some(u => u.f === g)) return;
-      uit.push({ f: g, waarom: `In ${toon(g)} zitten ${p} ${m}${SUP[qm]} en ${r} ${x}${SUP[qx]}: samen ${p * qm}+ en ${r * -qx}−. De ladingen heffen elkaar niet op.`, hint: `Welke ionen zitten in ${N}, en welke lading hebben ze? De ladingen moeten samen 0 zijn.` });
+      uit.push(gegeven
+        ? { f: g, waarom: `In de zin staat een andere formule voor ${N}.`, hint: "Kijk goed naar de formule in de zin." }
+        : { f: g, waarom: `In ${toon(g)} zitten ${p} ${m}${SUP[qm]} en ${r} ${x}${SUP[qx]}: samen ${p * qm}+ en ${r * -qx}−. De ladingen heffen elkaar niet op.`, hint: `Welke ionen zitten in ${N}, en welke lading hebben ze? De ladingen moeten samen 0 zijn.` });
     });
   } else {
     Object.entries(STOFFEN[f].fout).forEach(([g, w]) => uit.push({ f: g, waarom: w, hint: /in de zin/.test(STOFFEN[f].uitleg) ? "Kijk goed naar de formule in de zin." : "Let op de voorvoegsels: mono = 1, di = 2, tri = 3." }));
@@ -1051,6 +1085,7 @@ function formuleUitleg(f) {
   if (s === "metaal") return `${N} is een metaal: je schrijft alleen het symbool ${toon(f)}.`;
   if (s === "atoom") return `${N} schrijf je met alleen het symbool ${toon(f)}.`;
   if (s === "twee") return `${N} bestaat uit moleculen van twee atomen: ${toon(f)}.`;
+  if (s === "zout" && formuleGegeven(f)) return `De formule van ${naamVan(f)} staat in de zin: ${toon(f)}.`;
   if (s === "zout") {
     const [[m, a], [x, b]] = parse(f), [qm, qx] = STOFFEN[f].ionen;
     return `${N} is een zout van ${m}${SUP[qm]} en ${x}${SUP[qx]}: ${a} × ${qm}+ en ${b} × ${-qx}− heffen elkaar op, dus ${toon(f)}.`;
@@ -1090,11 +1125,12 @@ function controleerFormules() {
 function tekenKloppend(vorig) {
   const w = sEl("s-werk");
   w.innerHTML = `<div class="vgl" id="s-deeltjes"></div>
-    <div class="onder"><div><table class="telling" id="s-telling"></table>
+    <div class="onder"><div>${sp.tellen || q.klaar ? '<table class="telling" id="s-telling"></table>'
+      : '<p class="zelf-tellen">Tel zelf: hoeveel atomen van elke soort staan er links van de pijl, en hoeveel rechts? Gebruik de deeltjes en de coëfficiënten.</p>'}
     <p class="legenda-zout" ${q.termen.some(([f]) => soort(f) === "zout") ? "" : "hidden"}><i></i>Formule-eenheid van een zout: een zout bestaat uit ionen in een rooster, niet uit moleculen.</p></div>
     <div class="weeg" id="s-weeg"${q.klaar ? "" : " hidden"}></div></div>`;
   vglBlokken(sEl("s-deeltjes"), q.termen, q.coef, { vorig, stepper: !q.klaar });
-  sEl("s-telling").innerHTML = tellingHTML(q.termen, q.coef, { vinkjes: q.klaar });
+  if (sp.tellen || q.klaar) sEl("s-telling").innerHTML = tellingHTML(q.termen, q.coef, { vinkjes: q.klaar });
   if (q.klaar) sEl("s-weeg").innerHTML = weegHTML(q.termen, q.coef);
   sEl("s-vgl").innerHTML = vglTekst(q.termen, q.coef);
 }
@@ -1107,8 +1143,10 @@ function controleerCoef() {
   const t = telAtomen(q.termen, q.coef), fouten = [], hints = [];
   const mis = Object.entries(t).filter(([, [a, b]]) => a !== b);
   if (mis.length) {
-    fouten.push(`Links en rechts staan niet evenveel atomen: ${mis.map(([s, [a, b]]) => `${s} links ${a}, rechts ${b}`).join("; ")}.`);
-    hints.push("Bij een reactie verdwijnen er geen atomen en komen er geen bij (wet van behoud van massa).");
+    // zonder automatisch tellen noemen we de atoomsoorten, maar niet de aantallen: die telt de leerling zelf
+    fouten.push((sp.tellen ? `Links en rechts staan niet evenveel atomen: ${mis.map(([s, [a, b]]) => `${s} links ${a}, rechts ${b}`).join("; ")}.`
+      : `Links en rechts staan niet evenveel ${lijst(mis.map(([s]) => s + "-atomen"))}. Tel nog eens: coëfficiënt × atomen per deeltje.`) +
+      " Atomen verdwijnen niet en komen er niet bij (wet van behoud van massa).");
     // hint: een atoomsoort die links en rechts in maar één stof zit
     const inTermen = sym => kant => q.termen.filter(([f, , k]) => k === kant && parse(f).some(([s]) => s === sym));
     const enkel = mis.find(([s]) => inTermen(s)("l").length === 1 && inTermen(s)("r").length === 1);
@@ -1145,9 +1183,9 @@ function spelControleer() {
       (c.fouten.length > 3 ? `<p>En nog ${c.fouten.length - 3} ${meervoud(c.fouten.length - 3, "ding", "dingen")} (rood omrand).</p>` : "") + c.hints.slice(0, 2).map(h => `<p><i>${h}</i></p>`).join(""));
   } else {
     q.klaar = true; q.nul = true;
-    const eerste = c.fouten[0];
+    const eerste = c.fouten[0].replace(/ Atomen verdwijnen.*$/, "");   // dat staat al bij het goede antwoord
     c.toon();
-    zetFeedback("fout", `<p><b>Helaas, ook niet goed.</b> ${eerste}</p><p>Hier zie je het goede antwoord:</p>` + c.goedTekst() + (laatste ? `<p><b>${puntenTekst()}</b></p>` : "<p>Deze reactie levert 0 punten op. Maak hem wel af: zo oefen je de volgende stap.</p>"));
+    zetFeedback("fout", `<p><b>Helaas, ook niet goed.</b> ${eerste} Hieronder het goede antwoord.</p>` + c.goedTekst() + (laatste ? `<p><b>${puntenTekst()}</b></p>` : "<p>Deze reactie levert 0 punten op. Maak hem wel af: zo oefen je de volgende stap.</p>"));
   }
   if (q.klaar && laatste) sp.punten.push(puntenVraag());
   tekenWerk(); spelKnoppen(); spelScore();
@@ -1184,6 +1222,8 @@ function zetFeedback(soortF, html) {
   f.innerHTML = html.startsWith("<p>") ? html : `<p>${html}</p>`;
 }
 function spelKnoppen() {
+  // is de stap af, dan is "Zo werkt het" niet meer nodig: zo past de feedback op het scherm
+  document.querySelector('[data-paneel="spel"] .kaart.leg').hidden = q.klaar;
   sEl("s-controleer").textContent = !q.klaar ? "Controleer" : q.stap < 3 ? "Volgende stap →" : sp.i < sp.ronde.length - 1 ? "Volgende reactie →" : "Bekijk je score";
 }
 function spelScore() {
@@ -1196,6 +1236,21 @@ function spelScore() {
 }
 sEl("s-controleer").addEventListener("click", spelControleer);
 sEl("s-begin").addEventListener("click", spelNieuw);
+function telUitleg() { return sp.tellen ? "De tabel telt de atomen voor je. Zet de schakelaar uit om zelf te tellen." : "Tel zelf de atomen. Lukt het niet? Zet Atomen automatisch tellen aan."; }
+// beide schakelaars (startscherm en naast Controleer) lopen gelijk
+const telSchakelaars = document.querySelectorAll(".tel-aan");
+telSchakelaars.forEach(c => {
+  c.checked = sp.tellen;
+  c.addEventListener("change", () => {
+    sp.tellen = c.checked;
+    telSchakelaars.forEach(x => x.checked = sp.tellen);
+    if (q && q.stap === 3 && !sEl("s-speelscherm").hidden) {
+      tekenKloppend();
+      const u = sEl("s-uitleg").lastElementChild;
+      if (u) u.textContent = telUitleg();
+    }
+  });
+});
 sEl("s-stop").addEventListener("click", () => spelScherm("start"));
 
 /* ===================== controle van de gegevens (alleen in de console) ===================== */
@@ -1204,6 +1259,7 @@ REACTIES.forEach(R => {
   termen.forEach(([f]) => { if (!STOFFEN[f]) console.error("Onbekende stof", f, R.id); });
   if (R.k.length !== termen.length || !klopt(telAtomen(termen, R.k)) || R.k.reduce(ggd) !== 1) console.error("Reactie klopt niet", R.id);
   R.nep.forEach(n => { if (!NEP[n]) console.error("Onbekende afleider", n); });
+  zinMetFormules(R, R.zin);
 });
 VOORBEELDEN.forEach(V => { const st = maakStappen(V); if (!klopt(telAtomen(termenVan(REACTIE[V.id]), st.at(-1).coef))) console.error("Voorbeeld eindigt niet kloppend", V.id); });
 

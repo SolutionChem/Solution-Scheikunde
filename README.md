@@ -20,7 +20,7 @@ Lokaal bekijken kan ook: open `index.html` in je browser, of start in deze map `
 index.html            Startpagina met logo en keuze van het leerjaar
 leerjaar.html         Overzicht van de hoofdstukken van één leerjaar
 hoofdstuk.html        Eén hoofdstuk: alle tools van het hoofdstuk, elk één keer
-materiaal.html        Bekijken van één materiaal (met volledig-scherm-knop)
+materiaal.html        Bekijken van één materiaal (met volledig-scherm-knop en knoppen terug naar het hoofdstuk)
 
 assets/js/data.js     ← ALLE INHOUD: leerjaren, hoofdstukken, paragrafen, materialen
 assets/js/app.js      Weergave (hoef je normaal niet aan te passen)
